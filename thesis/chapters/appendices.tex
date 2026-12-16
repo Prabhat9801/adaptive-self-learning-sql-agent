@@ -8,19 +8,25 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest tests -q
 .\.venv\Scripts\python.exe experiments\tune.py
-.\.venv\Scripts\python.exe experiments\run_experiments.py --help
+.\.venv\Scripts\python.exe experiments\run_experiments.py --exp all   # E1-E7, simulated LLM
 .\.venv\Scripts\python.exe experiments\make_figures.py
 .\.venv\Scripts\python.exe experiments\make_tables.py
 cd paper; pdflatex main; bibtex main; pdflatex main; pdflatex main
 \end{lstlisting}
-Test seeds are 0--9 and validation seeds 100--102. The real-LLM run (script \texttt{run\_real\_llm} in \texttt{experiments/}) reads the key only from an environment variable, refuses a cap above \$2 and writes its spend ledger to \texttt{results/real/}.
+Options of \texttt{run\_experiments.py}: \texttt{--exp} (E1--E7 or all), \texttt{--n}, \texttt{--seeds}, \texttt{--p-err}, \texttt{--fb-rate}, \texttt{--workers}, \texttt{--quick} (smoke test) and \texttt{--force}; existing results are reused unless \texttt{--force} is given. To build this thesis: \texttt{cd thesis; pdflatex main; bibtex main; pdflatex main; pdflatex main}.
+Test seeds are 0--9 and validation seeds 100--102. The real-LLM run reads the key only from the environment variable \texttt{ANTHROPIC\_API\_KEY}, refuses a cap above \$2 and writes its spend ledger to \texttt{results/real/}:
+\begin{lstlisting}[language={},numbers=none]
+$env:ANTHROPIC_API_KEY = "<your key>"   # never commit or share the key
+.\.venv\Scripts\python.exe experiments\run_real_llm.py --n 250 --seeds 0,1,2 --cap 2.0
+.\.venv\Scripts\python.exe experiments\make_real_table.py
+\end{lstlisting}
 
 \section*{Appendix B: Project Directory and Data Inventory}
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright}p{4cm}X}
 \toprule Path & Content\\\midrule
 src/driftmem/ & Package: vocabulary, DB simulator, workload, NLP, LLM backends, memory, agent, systems, runner\\
 tests/ & Unit and integration tests (11 tests)\\
-experiments/ & Experiment, tuning, figure and table scripts\\
+experiments/ & Experiment, tuning, figure, table and diagram scripts\\
 results/ & hparams.json, tuning.json, summaries, stats.json, figures, real-LLM logs\\
 paper/ & IEEE-format paper (LaTeX), refs.bib, figures, tables\\
 docs/ & Original idea, research plan, literature notes, next steps\\
@@ -30,7 +36,7 @@ thesis/ & This report\\\bottomrule
 \medskip DriftBench database: customers (300 rows), products (80), orders (4000), employees (120). Workload: 76 query skeletons, 4 paraphrases each, Zipf(1.0) popularity. Drift events: add column, data growth (benign); rename column, rename table (loud); unit change, value recode (silent).
 
 \section*{Appendix C: Hyperparameters}
-\begin{tabular}{ll}\toprule Parameter & Value\\\midrule
+\begin{tabular}{>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{6.2cm}}\toprule Parameter & Value\\\midrule
 Confidence thresholds $\theta_{hi}$, $\theta_{lo}$ & 0.70, 0.55 (tuned on seeds 100--102)\\
 Poll interval $P$ & 10 queries\\
 Beta prior $(a_0,b_0)$ & (2, 1)\\
@@ -58,7 +64,11 @@ class Entry:
     deps: frozenset
     s: float = 1.0      # (decayed) success evidence
     f: float = 0.0      # (decayed) failure evidence
+    created_t: int = 0
+    last_t: int = 0
+    reuse: int = 0
     stale: bool = False
+    nz: float = 1.0     # fraction of non-empty recent results
 
     def decay_to(self, t, half_life):
         if half_life and t > self.last_t:
@@ -97,7 +107,7 @@ Schema polling and tier selection (\texttt{src/driftmem/agent.py}):
                 if changed:
                     self.inv_log.append((t, self.mem.invalidate(changed)))
         self.prev_fp = fp
-    ...
+    # ... (in the per-query step, after candidate search)
     conf = sim * cand.posterior(c.prior_a, c.prior_b)
     tier = "direct" if conf >= c.theta_hi else ("validate" if conf >= c.theta_lo else None)
 \end{lstlisting}

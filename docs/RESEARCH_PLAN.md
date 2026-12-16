@@ -1,4 +1,4 @@
-> **Note (superseded in part):** this was the first literature scan. The project later narrowed to *safe memory reuse under schema/data drift*; see README.md, docs/LITERATURE.md and docs/NEXT_STEPS.md for the current plan.
+> **Note (superseded in part; some details here were corrected later):** MeanCache authors are Gill et al. (IPDPS 2025), not Zhu et al.; the GPTCache arXiv id below is unconfirmed; AgentSM/MEM-SQL claims were checked in `docs/LITERATURE.md`. this was the first literature scan. The project later narrowed to *safe memory reuse under schema/data drift*; see README.md, docs/LITERATURE.md and docs/NEXT_STEPS.md for the current plan.
 
 # Adaptive Self-Learning SQL Agent: Research Analysis and Roadmap
 

@@ -1,17 +1,23 @@
 # Next steps: from this draft to a conference submission and the thesis
 
-## Status (2026-12-16)
-- Implementation, benchmark (DriftBench), 7 experiments, figures, tables and a compiled 9-page IEEE-format paper exist (`paper/main.pdf`).
-- Everything is evaluated with a **simulated LLM** on a **synthetic database**. This is the main weakness a reviewer will raise.
+## Status (updated 2026-12-16)
+**Done**
+- Implementation (`src/driftmem`), DriftBench, 7 simulated-LLM experiments (10 seeds x 2000 queries), tuning, figures, tables, 11 passing tests.
+- Real-LLM validation (E8): Claude Haiku 5.5, 3 seeds x 250 queries, est. spend USD 1.96 of the USD 2 cap.
+- IEEE-format paper (`paper/main.pdf`, 10 pages) and CSVTU-format thesis (`thesis/`).
+- References verified against arXiv/ACL pages (see `docs/LITERATURE.md`); code and papers pushed to GitHub.
 
-## Must do before submitting (priority order)
-1. **Real LLM run.** Implement `LLMBackend` for one hosted or local model (e.g. via an OpenAI-compatible endpoint), keep `SimulatedLLM` as the control, and re-run E1 with at least 300-500 queries per seed. Report real token counts from the API instead of the estimator.
-2. **Real benchmark databases.** Build drift on a BIRD or Spider database (rename/recode/rescale real columns) so the study is not single-schema/synthetic. Use the BIRD question set for queries.
-3. **Verify literature.** Work through the checklist at the end of `docs/LITERATURE.md` (author lists, venues, AgentSM/MEM-SQL claims). Do a fresh search just before submitting.
-4. **Direct baselines.** Run GPTCache itself (not only the re-implementation) and, if code exists, MEM-SQL.
-5. **Strengthen or drop weak components.** Decay, confidence tiers and quick validation showed no measurable effect. Either design a workload where they matter (non-stationary popularity, undetected drift, poll interval large) or present them as optional.
-6. **Supervisor review** of the novelty statement and of the honesty/limitations section.
-7. Fill in author names, affiliation, and an anonymised version if the venue is double-blind.
+**Main weakness a reviewer will raise:** main experiments use a *simulated* LLM on a *synthetic* database; the real-LLM run is small (3 seeds, wide CIs).
+
+## Remaining (priority order)
+1. Fill placeholders in `thesis/frontmatter/macros.tex` and chapters: roll/enrolment numbers, session, dates, hardware, team contributions, guide feedback (Sec. 3.5); run a plagiarism check and enter the similarity index.
+2. Supervisor (Dr. J. P. Patra) review of the novelty statement and limitations.
+3. Revoke any API key that was pasted into chat (console.anthropic.com).
+4. Real benchmark databases: drift on BIRD/Spider databases with their question sets.
+5. More real-LLM seeds (>= 5-10) and larger n for tighter confidence intervals; direct GPTCache run and, if code exists, MEM-SQL.
+6. Decay, confidence tiers and quick validation showed no measurable effect: design a workload where they matter or present them as optional.
+7. Remaining unconfirmed reference details (DAIL-SQL, Reflexion, FrugalGPT venues; CHESS; GPTCache arXiv id; MERIT venue); fresh literature search right before submission.
+8. Choose a venue, check its CFP, anonymise if double-blind, put on arXiv after supervisor agrees.
 
 ## Conference targets (deadlines NOT verified - check official CFPs)
 - Realistic: workshops at EMNLP/ACL/NeurIPS/VLDB on LLM agents, NL2SQL, data management for LLMs; IEEE/Springer student-friendly applied-AI conferences.

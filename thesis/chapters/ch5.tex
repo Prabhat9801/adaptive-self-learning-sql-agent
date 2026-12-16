@@ -1,4 +1,5 @@
 \ChapterOpen{5}{Implementation}{Implementation}
+\label{ch:impl}
 
 \section{Development Environment}
 The system is implemented in Python and uses only a small set of open-source libraries. Table~\ref{tab:env} summarises the environment.
@@ -63,14 +64,14 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 .venv/Scripts/python.exe -m pytest tests -q
 .venv/Scripts/python.exe experiments/tune.py
-.venv/Scripts/python.exe experiments/run_experiments.py --exp E1 E2
+.venv/Scripts/python.exe experiments/run_experiments.py --exp all
 .venv/Scripts/python.exe experiments/make_figures.py
 .venv/Scripts/python.exe experiments/make_tables.py
 \end{lstlisting}
-The real-LLM validation additionally requires an API key in the environment variable \texttt{ANTHROPIC\_API\_KEY}; the script refuses a spend cap above 2 US dollars.
+{\sloppy (\texttt{--exp E1 E2 \dots} runs a subset, and \texttt{--quick} is a small smoke test.) The real-LLM validation additionally requires an API key in the environment variable \texttt{ANTHROPIC\_API\_KEY}; the script refuses a spend cap above 2 US dollars.\par}
 
 \section{Testing and Validation}
-Testing is automated with pytest; 11 tests pass. Seven tests in \texttt{test\_core.py} check the core logic and four in \texttt{test\_real\_backend.py} check the real-LLM backend without network access.
+Testing is automated with pytest; 11 tests pass (Table~\ref{tab:tests}). Seven tests in \texttt{test\_core.py} check the core logic and four in \texttt{test\_real\_backend.py} check the real-LLM backend without network access.
 
 \begin{table}[htbp]
 \centering
@@ -99,7 +100,7 @@ Missing key refused & Backend refuses to start without the environment variable\
 Beyond unit tests, validity of the experiments is protected in three ways. First, \emph{determinism}: all randomness is seeded, so any run can be repeated exactly. Second, the \emph{round-trip check} in the templatiser rejects malformed templates at storage time. Third, \emph{paired design}: every system sees the same workload, drift and LLM-error draws, so differences reflect policy and not luck. The no-drift control and ablation experiments check that safety components do not cost accuracy or tokens when nothing changes, and that each component's contribution is measured separately.
 
 \section{Timeline}
-The activities followed the phases below. Exact dates are to be completed by the team.
+The activities followed the phases in Table~\ref{tab:timeline}. Exact dates are to be completed by the team.
 
 \begin{table}[htbp]
 \centering
@@ -144,7 +145,7 @@ Phase & Activity & Period\\
   \item A single configurable agent class, which kept all comparisons fair and made ablations easy.
   \item A seeded, fully reproducible benchmark with controllable drift, including silent drift that a plain cache cannot detect.
   \item Tuning on validation seeds disjoint from test seeds, and statistical reporting with confidence intervals and paired bootstrap.
-  \item Early automated tests that caught the near-miss reuse problem and the determinism requirement.
+  \item Early diagnostic runs with a perfect (error-free) LLM, which exposed the near-miss reuse problem, and a determinism test that keeps every run repeatable.
   \item A hard spend cap and mock-transport tests that allowed real-LLM code to be tested without cost.
 \end{itemize}
 
@@ -153,6 +154,6 @@ Phase & Activity & Period\\
   \item An evaluation must be able to fail: the poll-interval experiment taught us that a benchmark can hide the very effect it is meant to measure if drift events align with the monitoring schedule.
   \item Safety and savings trade off, but they can be reconciled: invalidating at column granularity keeps savings that a full flush throws away.
   \item Simulated components are useful for controlled studies but introduce artefacts, such as the memory system appearing more accurate than the LLM itself, which must be reported and not exploited.
-  \item Reproducibility practices (seeds, pinned dependencies, scripts for every figure and table) save time when results must be regenerated after a design change.
+  \item Reproducibility practices (seeds, a pinned test dependency, scripts for every figure and table) save time when results must be regenerated after a design change.
   \item Reading primary sources before claiming novelty is essential; verifying references uncovered several details that differed from memory.
 \end{itemize}

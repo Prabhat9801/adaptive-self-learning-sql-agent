@@ -1,4 +1,5 @@
 \ChapterOpen{1}{Introduction}{Introduction}
+\label{ch:intro}
 
 \section{Background Information}
 Large language models (LLMs) have made natural-language interfaces to relational databases practical. A user can type a question such as ``What is the average salary in the Sales department?'' and a text-to-SQL system translates it into an executable SQL query. Benchmarks such as Spider~\cite{yu2018spider} and BIRD~\cite{li2023bird} are now handled well by prompting-based pipelines~\cite{pourreza2023dinsql,gao2024dailsql,talaei2024chess}, and surveys document the rapid progress of the field~\cite{hong2025survey}. Harder, enterprise-style benchmarks such as Spider~2.0~\cite{lei2024spider2} push systems towards agentic, multi-step interaction with the database, which multiplies the number of LLM calls and the number of tokens consumed for every question.
@@ -13,6 +14,8 @@ Existing memories are typically evaluated on a database that never changes. Real
   \item A \textbf{loud failure} (for example a renamed column) raises an execution error. The agent can detect it and recover at the price of one wasted attempt.
   \item A \textbf{silent failure} (for example a unit change or a value recode) executes successfully and returns a plausible but wrong number. A cache that saves tokens by skipping the LLM also skips the chance to notice the problem.
 \end{itemize}
+A concrete example from our benchmark illustrates the hazard. Suppose the agent has learned the query \texttt{SELECT SUM(amount) FROM orders WHERE status = 'shipped'} for the question ``total amount of shipped orders''. Later the \texttt{amount} column is converted from rupees to paise (a factor of 100). A memory that reuses the stored query returns a number that is exactly 100 times too large, with no error message, and every user who asks this popular question receives it. Similarly, if the \texttt{region} column is recoded from \texttt{'West'} to \texttt{'W'}, the stored filter \texttt{region = 'West'} returns an empty result, which looks like ``no customers in the West''. In both cases an agent that calls the LLM for every question would have produced the correct query from the current schema; the cache removed that safety net.
+
 Silent staleness is the real hazard of aggressive reuse: the cheaper the cache, the more wrong answers it can serve before anyone looks. The simple remedy of flushing the whole memory whenever the schema changes is safe but throws away entries that are still valid and therefore wastes the very savings the memory was built for.
 
 The problem addressed by this project is therefore stated as follows:
@@ -23,16 +26,16 @@ How can a text-to-SQL agent reuse its past successful queries to reduce LLM toke
 \section{Project Objectives}
 The objectives of the project are:
 \begin{enumerate}[label=\textbf{O\arabic*.}]
-  \item To design a text-to-SQL agent that stores successful queries as reusable typed-slot templates and reuses them for paraphrased questions with different literal values.
-  \item To design a drift-aware memory that fingerprints the live schema and invalidates only the entries that depend on a changed column (fine-grained invalidation).
-  \item To attach a confidence value to each memory entry, updated by successful reuse, user feedback and age, and to use it in a three-tier decision engine (direct reuse, reuse with quick validation, full LLM reasoning).
-  \item To build a reproducible benchmark generator with benign, loud and silent drift and execution-based correctness.
-  \item To evaluate the agent against no-memory, semantic-cache, static-template and flush-on-change baselines in terms of accuracy, tokens, latency and wrong-reuse rate, including ablations and a no-drift control.
-  \item To validate the findings with a small experiment using a real LLM under a fixed spending limit.
+  \item \textbf{Design a drift-aware memory.} To design a text-to-SQL agent that stores successful queries as reusable typed-slot templates, fingerprints the live schema, invalidates only the entries that depend on a changed column (fine-grained invalidation), and attaches a confidence value to every entry (updated by reuse, user feedback and age) that drives a three-tier decision engine: direct reuse, reuse with quick validation, or full LLM reasoning.
+  \item \textbf{Build DriftBench.} To build a reproducible benchmark generator with benign, loud and silent drift events, repeated paraphrased questions and execution-based correctness.
+  \item \textbf{Compare against baselines.} To compare the agent with no-memory, semantic-cache, static-template and flush-on-change baselines in terms of accuracy, tokens, latency and wrong-reuse rate, with paired statistics over several seeds.
+  \item \textbf{Evaluate ablations and sensitivity.} To measure the contribution of each component through ablations, polling-interval and threshold sweeps, sensitivity to encoder noise and LLM error rate, and a no-drift control.
+  \item \textbf{Validate on a real LLM.} To check the main findings with a small experiment using a real LLM under a fixed spending limit.
+  \item \textbf{Write a research paper.} To document the work as a conference-style paper and this report. The achievement of each objective is reviewed in Table~\ref{tab:objectives}.
 \end{enumerate}
 
 \section{Significance}
-\textbf{Practical significance.} LLM calls dominate the operating cost of natural-language database interfaces. If most repeated questions are answered from memory, the number of tokens and the response time fall considerably. In our simulated study the proposed agent used about 69\% fewer tokens than a no-memory agent; in a small real-model run it used about 68\% fewer tokens and about 83\% less time per query (see Chapter~6).
+\textbf{Practical significance.} LLM calls dominate the operating cost of natural-language database interfaces. If most repeated questions are answered from memory, the number of tokens and the response time fall considerably. In our simulated study the proposed agent used about 69\% fewer tokens than a no-memory agent; in a small real-model run it used about 68\% fewer tokens and about 83\% less time per query (see Chapter~\ref{ch:results}).
 
 \textbf{Safety significance.} Cheap but wrong answers are worse than expensive correct ones in a business setting. By making invalidation part of the memory design, the project shows that token savings need not be bought with silent wrong answers.
 
@@ -52,4 +55,4 @@ The project covers the design, implementation and evaluation of a memory layer (
 \end{itemize}
 
 \section{Overview of the Structure}
-This report is organised in eight chapters. Chapter~2 reviews related literature and identifies the research gap. Chapter~3 describes the activities carried out during the minor project, the tools used, the challenges faced and the contributions made. Chapter~4 explains the methodology, that is, the design of the memory, the decision engine and the benchmark. Chapter~5 describes the implementation, testing and lessons learned. Chapter~6 presents and discusses the results. Chapter~7 summarises the learning outcomes. Chapter~8 concludes the report and lists future work. References and appendices follow.
+This report is organised in eight chapters. Chapter~\ref{ch:lit} reviews related literature and identifies the research gap. Chapter~\ref{ch:activities} describes the activities carried out during the minor project, the tools used, the challenges faced and the contributions made. Chapter~\ref{ch:method} explains the methodology, that is, the design of the memory, the decision engine and the benchmark. Chapter~\ref{ch:impl} describes the implementation, testing and lessons learned. Chapter~\ref{ch:results} presents and discusses the results. Chapter~\ref{ch:learning} summarises the learning outcomes. Chapter~\ref{ch:concl} concludes the report and lists future work. References and appendices follow.

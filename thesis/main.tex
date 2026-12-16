@@ -40,11 +40,11 @@
 \titlespacing*{\subsection}{0pt}{10pt}{3pt}
 
 % header / footer
-\newcommand{\hdrbox}{\parbox[c]{0.95\textwidth}{\centering\small\bfseries\Dept\\ \Univ, \City}}
+\newcommand{\hdrbox}{\parbox[c]{0.95\textwidth}{\centering\raisebox{-0.45\height}{\includegraphics[height=1.2cm]{figures/csvtu_logo.png}}\hspace{0.6em}\parbox[c]{0.78\textwidth}{\centering\small\bfseries\Dept\\ \DeptSub\\ \Univ, \City}}}
 \fancypagestyle{front}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\color{blue!60!black}\leaders\hrule height \headrulewidth\hfill}}}
 \fancypagestyle{main}{\fancyhf{}\fancyhead[L]{\small\itshape\ShortTitle}\fancyhead[R]{\small\itshape\leftmark}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}}
 \renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\color{blue!60!black}\leaders\hrule height \headrulewidth\hfill}}}
 
 % chapter divider page + chapter
 \newcommand{\ChapterDivider}[2]{%
@@ -59,15 +59,15 @@
 \begin{document}
 \pagenumbering{roman}\pagestyle{front}
 \input{frontmatter/cover}
-\input{frontmatter/certificates}
-\input{frontmatter/lists}
+{\sloppy\input{frontmatter/certificates}}
+{\sloppy\input{frontmatter/lists}}
 \input{frontmatter/abstract}
 
 \clearpage\thispagestyle{front}
-\begingroup\renewcommand{\contentsname}{TABLE OF CONTENTS}
-\setstretch{1.15}\tableofcontents\endgroup
+\begingroup\renewcommand{\contentsname}{}
+\setstretch{1.15}\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftaftertoctitleskip}{0pt}\renewcommand{\cfttoctitlefont}{\fontsize{1}{1}\selectfont}\tableofcontents\endgroup
 
-\clearpage\pagenumbering{arabic}\pagestyle{main}
+\clearpage\pagenumbering{arabic}\pagestyle{main}\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 \input{chapters/ch1}
 \input{chapters/ch2}
 \input{chapters/ch3}

@@ -1,6 +1,6 @@
 # Drift-Aware Adaptive Memory for LLM-Based Text-to-SQL Agents
 
-College minor project and research paper. A self-learning SQL agent that reuses validated SQL
+B.Tech minor project (CSVTU Bhilai, Dept. of Computer Science & Engineering) and research paper. A self-learning SQL agent that reuses validated SQL
 templates across queries, **evolves its memory from success/failure/feedback, and invalidates only
 the entries that a database schema/data change makes unsafe** (schema-version-aware memory).
 
@@ -9,6 +9,9 @@ the entries that a database schema/data change makes unsafe** (schema-version-aw
 > experiments therefore measure the behaviour of the **memory/decision layer** (reuse safety, token
 > accounting, drift recovery), not real-model language understanding. See the *Limitations* section
 > of the paper and "Running with a real LLM" below.
+
+**Authors:** Prabhat Kumar Singh, Vidhirani Netam, Suman Kumar
+**Guide:** Dr. J. P. Patra, Associate Professor, Department of Computer Science & Engineering, CSVTU Bhilai
 
 ## Folder layout
 
@@ -19,21 +22,24 @@ Minor Project/
 ├── docs/
 │   ├── original_idea.txt        # the initial idea (as provided)
 │   ├── RESEARCH_PLAN.md         # first literature scan, gap analysis, roadmap
-│   └── LITERATURE.md            # annotated related work + "verify before submission" checklist
+│   ├── LITERATURE.md            # annotated related work + reference verification status
+│   └── NEXT_STEPS.md            # status and remaining work
 ├── src/driftmem/                # the implementation (importable package)
 │   ├── vocab.py                 # synthetic enterprise schema vocabulary
 │   ├── db.py                    # SQLite DB, drift injection, column fingerprints
 │   ├── workload.py              # DriftBench: skeletons, paraphrases, gold SQL, workload sampling
 │   ├── nlp.py                   # entity slotting, intent, structural fingerprint, encoders
 │   ├── llm.py                   # LLM backend protocol + SimulatedLLM (token/latency/cost model)
+│   ├── llm_real.py              # Anthropic backend (spend ledger, $2 cap, response cache)
 │   ├── memory.py                # memory entries, SQL templatisation, confidence, invalidation
 │   ├── agent.py                 # the agent (all compared systems are configs of one class)
 │   ├── systems.py               # named systems + ablations
 │   └── runner.py                # experiment harness + metrics
 ├── tests/                       # pytest unit/integration tests
-├── experiments/                 # run_experiments.py, tune.py, make_figures.py, make_tables.py
+├── experiments/                 # run_experiments.py, tune.py, run_real_llm.py, make_figures/tables/diagrams
 ├── results/                     # raw/, figures, hparams.json, tuning.json, stats.json, summary
-└── paper/                       # LaTeX source (main.tex, sections/, refs.bib, figures/, tables/)
+├── paper/                       # IEEE-format paper (main.tex, sections/, refs.bib, figures/, tables/)
+└── thesis/                      # CSVTU-format minor project report (main.tex, chapters/, frontmatter/)
 ```
 
 ## Setup
@@ -51,23 +57,32 @@ python -m venv .venv
 .\.venv\Scripts\python.exe experiments\run_experiments.py --help
 .\.venv\Scripts\python.exe experiments\make_figures.py
 .\.venv\Scripts\python.exe experiments\make_tables.py
-cd paper; pdflatex main; bibtex main; pdflatex main; pdflatex main
+cd paper; pdflatex main; bibtex main; pdflatex main; pdflatex main      # paper
+cd ..\thesis; pdflatex main; bibtex main; pdflatex main; pdflatex main  # thesis
+```
+
+Real-LLM validation (optional, costs money; hard-capped at USD 2; key only from the environment):
+
+```powershell
+$env:ANTHROPIC_API_KEY = "<your key>"      # never commit or paste keys
+.\.venv\Scripts\python.exe experiments\run_real_llm.py --n 250 --seeds 0,1,2 --cap 2.0
+.\.venv\Scripts\python.exe experiments\make_real_table.py
 ```
 
 Test seeds are 0-9, validation seeds 100-102 (disjoint). Every result file records seeds, workload
 size, LLM error rate and feedback rate.
 
-## Headline results (simulated LLM, 10 seeds x 2000 queries, mean � 95% CI)
+## Headline results (simulated LLM, 10 seeds x 2000 queries, mean ± 95% CI)
 
 | System | Accuracy | Tokens/query | Wrong reuse/query |
 |---|---|---|---|
-| NoMemory | 97.2 � 0.4 % | 501 | 0 |
-| GPTCache-style | 70.1 � 5.6 % | 287 | 28.7 % |
-| StaticTemplate | 82.4 � 4.9 % | 157 | 17.1 % |
-| StaticTemplate+FB | 97.3 � 0.5 % | 158 | 2.2 % |
-| FullFlush | 97.6 � 0.9 % | 184 | 1.7 % |
-| **Ours** | **98.7 � 0.6 %** | **155** | **0.8 %** |
-| Ours + response templates | 98.7 � 0.6 % | 91 | 0.8 % |
+| NoMemory | 97.2 ± 0.4 % | 501 | 0 |
+| GPTCache-style | 70.1 ± 5.6 % | 287 | 28.7 % |
+| StaticTemplate | 82.4 ± 4.9 % | 157 | 17.1 % |
+| StaticTemplate+FB | 97.3 ± 0.5 % | 158 | 2.2 % |
+| FullFlush | 97.6 ± 0.9 % | 184 | 1.7 % |
+| **Ours** | **98.7 ± 0.6 %** | **155** | **0.8 %** |
+| Ours + response templates | 98.7 ± 0.6 % | 91 | 0.8 % |
 
 Fine-grained invalidation is the decisive component (ablation: 98.7 % -> 80.4 % without it). Confidence tiers,
 decay and quick validation showed **no measurable effect** on this benchmark, and the gain over the
@@ -78,10 +93,10 @@ What remains before submission is in `docs/NEXT_STEPS.md`.
 
 | System | Accuracy | Tokens/query | Latency (s/query) | Wrong reuse |
 |---|---|---|---|---|
-| NoMemory | 99.5 � 0.6 % | 728 | 2.67 | 0 % |
-| StaticTemplate+FB | 88.1 � 17.8 % | 202 | 0.41 | 11.6 % |
-| FullFlush | 99.6 � 1.0 % | 385 | 0.77 | 0.1 % |
-| **Ours** | 99.2 � 1.0 % | **230** | **0.46** | 0.5 % |
+| NoMemory | 99.5 ± 0.6 % | 728 | 2.67 | 0 % |
+| StaticTemplate+FB | 88.1 ± 17.8 % | 202 | 0.41 | 11.6 % |
+| FullFlush | 99.6 ± 1.0 % | 385 | 0.77 | 0.1 % |
+| **Ours** | 99.2 ± 1.0 % | **230** | **0.46** | 0.5 % |
 
 Only SQL generation is sent to the model; 3 seeds only, so confidence intervals are wide. The API key is read
 from the `ANTHROPIC_API_KEY` environment variable and is never stored in the repository.
@@ -99,8 +114,9 @@ from the `ANTHROPIC_API_KEY` environment variable and is never stored in the rep
 5. **Learning** – success↑, failure/feedback↓, unused evidence decays (half-life), better SQL replaces old,
    score-based eviction. Simple numeric answers use templates instead of an LLM call.
 
-## Running with a real LLM
+## Real LLM backend
 
-Implement `driftmem.llm.LLMBackend` (`generate_sql`, `generate_answer`, both returning `LLMResult`), pass it
-in place of `SimulatedLLM` in `runner.run_system`, and use a real benchmark database. The real-LLM path is
-**not implemented or tested in this repository** (future work).
+`src/driftmem/llm_real.py` implements `LLMBackend` for the Anthropic Messages API (default model
+`claude-haiku-5-5`). It keeps a spend ledger that refuses calls beyond the `--cap` (maximum 2.0 USD) and
+caches responses so all systems see identical model outputs. **Security:** the API key is read only from the
+`ANTHROPIC_API_KEY` environment variable; it is never written to files or logs. Never paste keys into chats or commits; revoke any key that was exposed.

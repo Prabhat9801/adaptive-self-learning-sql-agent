@@ -1,4 +1,5 @@
 \ChapterOpen{3}{Minor Project Activities}{Minor Project Activities}
+\label{ch:activities}
 
 \section{Description of Activities}
 The project was carried out in phases, from understanding the problem to writing this report. Table~\ref{tab:phases} lists the phases and their outputs. Dates and individual responsibilities are left as placeholders to be completed by the team.
@@ -15,7 +16,7 @@ The project was carried out in phases, from understanding the problem to writing
 3 & Novelty selection & Chose drift-aware evolving memory as the contribution; token saving treated as a result, not the novelty. Output: research plan. & [..]\\
 4 & Design & Designed typed-slot templates, structural signature gate, fingerprints, confidence and the three-tier decision engine. & [..]\\
 5 & Implementation & Implemented the \texttt{driftmem} Python package, the benchmark generator, baselines and unit tests. & [..]\\
-6 & Evaluation (simulated LLM) & Ran seven experiments over ten seeds with ablations, sweeps and a no-drift control. & [..]\\
+6 & Evaluation (simulated LLM) & Ran seven experiments (ten seeds for the main comparison and ablations, five for sweeps) with ablations, sensitivity sweeps and a no-drift control. & [..]\\
 7 & Real-LLM validation & Ran a small experiment with a real model under a USD~2 limit. & [..]\\
 8 & Writing & Wrote a conference-style paper, verified references and prepared this report. & [..]\\
 \bottomrule
@@ -60,9 +61,9 @@ AI coding assistant & Help in literature search, code drafting and writing; all 
 \begin{itemize}
   \item A working \texttt{driftmem} package with typed-slot templates, column-level fingerprints, dependency-based invalidation, confidence with decay and feedback, and a three-tier decision engine.
   \item \textbf{DriftBench}, a generator of repeated-query workloads with benign, loud and silent drift on real SQLite databases.
-  \item Seven simulated experiments and one real-LLM experiment. With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
-  \item A test suite of 11 passing tests, a public repository and a 10-page conference-style paper.
+  \item Seven simulated experiments (ten seeds for the main comparison and ablations, five for the others) and one real-LLM experiment. With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
+  \item A test suite of 11 passing tests, a public GitHub repository and a 10-page IEEE-format conference-style paper.
 \end{itemize}
 
 \section{Response to the Guide's Suggestions}
-[To be completed by the team: summarise the suggestions received from the project guide during reviews and how each was addressed. No guide feedback has been recorded in the project files, so none is claimed here.]
+Table~\ref{tab:phases} and Table~\ref{tab:objectives} describe what was done; this section is reserved for the feedback of our guide, Dr.\ J.\ P.\ Patra. [To be completed by the team: summarise the suggestions received from the project guide during reviews and how each was addressed. No guide feedback has been recorded in the project files, so none is claimed here.]
