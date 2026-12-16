@@ -1,0 +1,56 @@
+% Compile from this directory:  pdflatex main && bibtex main && pdflatex main && pdflatex main
+% (MiKTeX: add --disable-installer if packages are missing; only IEEEtran, booktabs, graphicx,
+%  amsmath, amssymb, xcolor, array, url, hyperref are required.)
+\documentclass[conference]{IEEEtran}
+\usepackage{booktabs,graphicx,amsmath,amssymb,xcolor,array,url}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- helpers: the paper compiles before experiment outputs exist ----------
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
+\newcommand{\pending}[1]{\par\medskip\noindent\fbox{\parbox{0.9\columnwidth}{\centering\small [pending: \detokenize{#1}]}}\par\medskip}
+% tables/NAME.tex must contain ONLY a booktabs tabular (no float, no caption); the float is added here.
+\newcommand{\inputtable}[1]{\IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\pending{table #1}}}
+% figures/NAME.pdf, scaled to the given width
+\newcommand{\figfile}[2]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{\pending{figure #1}}}
+
+\newcommand{\sys}{\textsc{DriftMem}}
+\newcommand{\bench}{\textsc{DriftBench}}
+\newcommand{\thhi}{\theta_{\mathrm{hi}}}
+\newcommand{\thlo}{\theta_{\mathrm{lo}}}
+
+\begin{document}
+
+\title{Adaptive Self-Learning SQL Agent:\\ Reducing Token Consumption and Latency through\\ Drift-Aware Continuous Learning}
+
+\author{\IEEEauthorblockN{Author Name(s)}
+\IEEEauthorblockA{Department of Computer Science, College Name\\
+\texttt{email@example.edu}}}
+
+\maketitle
+
+\begin{abstract}
+LLM-based text-to-SQL agents are expensive and slow because every question is solved from scratch. A growing line of work lets the agent remember verified queries, SQL templates or reasoning trajectories and reuse them, which cuts LLM calls and tokens. In production databases, however, schemas and data semantics change: columns are renamed, units are rescaled and categorical values are recoded. A memory that is never invalidated then returns stale SQL, and the most dangerous failures are \emph{silent}: the reused query still executes but returns a wrong answer.
+We present an adaptive self-learning SQL agent that reduces token consumption and latency by learning continuously from its own successful executions, without retraining the LLM, and we study how to keep this learning safe under such drift. Its memory layer, \sys{}, has (i) typed-slot SQL templates, (ii) column-level schema fingerprints (type, magnitude bucket and value-set hash) that drive fine-grained, dependency-based invalidation, (iii) a Beta-posterior confidence with half-life decay and user feedback, and (iv) a three-tier decision engine (direct reuse, reuse with quick validation, full LLM reasoning). We also introduce \bench{}, a repeated-query workload generator with benign, loud and silent drift events over a synthetic enterprise database.
+In a simulation with a noisy oracle LLM over ten seeds, template memories without drift handling answer 17--29\% of queries with a wrong reused SQL, whereas \sys{} keeps wrong reuse at $0.8\pm0.5\%$ and execution accuracy at $98.7\pm0.6\%$ while using $69\%$ fewer tokens than solving every question from scratch ($\approx$82\% with response templates). Compared with flushing the whole memory on any schema change, fine-grained invalidation needs $15.7\%$ fewer tokens at equal or better accuracy; compared with a feedback-only baseline the gain is small ($+1.3$\,pp accuracy, $2.1\%$ tokens). Ablations show that invalidation is the decisive component, while confidence tiers, decay and quick validation have no measurable effect on this benchmark. A small validation with a real model (Claude Haiku~5.5; three seeds of 250 queries) agrees: \sys{} keeps accuracy at $99.2\%$ with $68.5\%$ fewer tokens and $82.6\%$ lower measured latency than solving every question from scratch, while a feedback-only template memory falls to $88.1\%$. The main experiments use a simulated LLM and a synthetic database, so they measure the behaviour of the memory layer rather than the language understanding of a real model; we discuss this and other limitations explicitly.
+\end{abstract}
+
+\begin{IEEEkeywords}
+text-to-SQL, self-learning agents, large language models, agent memory, semantic caching, schema drift, token and latency reduction
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\section*{Reproducibility}
+Code, benchmark generator, experiment scripts and raw results are in the project repository (see \texttt{README.md}); every number in this paper is produced by the scripts in \texttt{experiments/} from fixed seeds.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

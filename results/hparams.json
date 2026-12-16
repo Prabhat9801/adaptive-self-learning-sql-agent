@@ -1,0 +1,7 @@
+{
+  "ours": {
+    "theta_hi": 0.7,
+    "theta_lo": 0.55,
+    "poll": 10
+  }
+}

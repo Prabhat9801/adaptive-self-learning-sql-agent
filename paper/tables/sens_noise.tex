@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Sensitivity to simulated encoder noise (mean $\pm$ 95\% CI over 5 seeds, 2000 queries each).}
+\label{tab:noise}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+System & $\sigma$ & EX (\%) & Tokens/q & Wrong reuse/q (\%) & Hit rate (\%) \\
+\midrule
+Ours & 0 & 98.0 $\pm$ 1.3 & 153.6 $\pm$ 13.7 & 1.49 $\pm$ 1.09 & 84.9 $\pm$ 0.7 \\
+Ours & 0.15 & 98.0 $\pm$ 1.3 & 153.6 $\pm$ 13.7 & 1.49 $\pm$ 1.09 & 84.9 $\pm$ 0.6 \\
+Ours & 0.3 & 98.1 $\pm$ 1.1 & 154.1 $\pm$ 14.0 & 1.31 $\pm$ 0.87 & 84.8 $\pm$ 0.7 \\
+Ours & 0.45 & 97.0 $\pm$ 3.9 & 189.7 $\pm$ 24.5 & 2.12 $\pm$ 3.90 & 76.4 $\pm$ 2.8 \\
+\midrule
+StaticTemplate+FB & 0 & 96.7 $\pm$ 0.5 & 156.3 $\pm$ 16.6 & 2.76 $\pm$ 0.42 & 84.3 $\pm$ 1.1 \\
+StaticTemplate+FB & 0.15 & 96.7 $\pm$ 0.5 & 156.3 $\pm$ 16.6 & 2.76 $\pm$ 0.42 & 84.3 $\pm$ 1.1 \\
+StaticTemplate+FB & 0.3 & 96.7 $\pm$ 0.5 & 156.3 $\pm$ 16.6 & 2.76 $\pm$ 0.42 & 84.3 $\pm$ 1.1 \\
+StaticTemplate+FB & 0.45 & 96.7 $\pm$ 0.7 & 173.4 $\pm$ 18.9 & 2.62 $\pm$ 0.51 & 80.2 $\pm$ 1.8 \\
+\bottomrule
+\end{tabular}}
+\end{table}

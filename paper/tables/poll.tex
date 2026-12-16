@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Effect of the schema-poll interval (mean $\pm$ 95\% CI over 5 seeds, 2000 queries each).}
+\label{tab:poll}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rrrrrr}
+\toprule
+Poll interval & EX (\%) & Tokens/q & Drift-window wrong reuse (\%) & Monitor passes & Overhead (ms/q) \\
+\midrule
+1 & 98.2 $\pm$ 1.1 & 154.1 $\pm$ 14.1 & 1.40 $\pm$ 2.30 & 2000 & 9.32 $\pm$ 0.53 \\
+5 & 98.1 $\pm$ 1.1 & 154.1 $\pm$ 14.0 & 2.30 $\pm$ 2.62 & 400 & 3.15 $\pm$ 0.37 \\
+10 & 98.1 $\pm$ 1.1 & 154.1 $\pm$ 14.0 & 2.30 $\pm$ 2.62 & 200 & 2.64 $\pm$ 0.45 \\
+25 & 97.9 $\pm$ 1.0 & 154.2 $\pm$ 14.0 & 4.60 $\pm$ 2.89 & 80 & 2.40 $\pm$ 0.23 \\
+50 & 97.4 $\pm$ 1.1 & 154.1 $\pm$ 14.1 & 9.60 $\pm$ 4.15 & 40 & 2.20 $\pm$ 0.36 \\
+100 & 96.7 $\pm$ 1.9 & 154.3 $\pm$ 14.1 & 10.80 $\pm$ 4.78 & 20 & 2.14 $\pm$ 0.35 \\
+250 & 94.7 $\pm$ 2.4 & 154.5 $\pm$ 14.6 & 10.80 $\pm$ 4.78 & 8 & 2.04 $\pm$ 0.20 \\
+\bottomrule
+\end{tabular}}
+\end{table}

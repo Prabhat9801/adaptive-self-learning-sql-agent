@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Paired bootstrap (10{,}000 resamples over seeds) of the difference between our system and each baseline: 95\% confidence intervals. $\Delta$EX and $\Delta$wrong-reuse are in percentage points (ours $-$ baseline); tokens saved is relative to the baseline.}
+\label{tab:stats}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Baseline & $\Delta$EX (pp) & $\Delta$Wrong reuse/q (pp) & Tokens saved (\%) \\
+\midrule
+NoMemory & +1.52 [+0.99, +2.00] & +0.83 [+0.46, +1.29] & 69.1 [68.2, 69.9] \\
+GPTCache-style & +28.56 [+23.88, +32.87] & -27.83 [-32.15, -23.21] & 46.0 [44.6, 47.4] \\
+StaticTemplate & +16.26 [+12.63, +20.04] & -16.29 [-20.10, -12.63] & 1.0 [0.1, 1.9] \\
+StaticTemplate+FB & +1.33 [+1.12, +1.56] & -1.35 [-1.58, -1.14] & 2.1 [1.2, 2.9] \\
+FullFlush & +1.04 [+0.43, +1.81] & -0.88 [-1.68, -0.25] & 15.7 [14.8, 16.7] \\
+\bottomrule
+\end{tabular}}
+\end{table}

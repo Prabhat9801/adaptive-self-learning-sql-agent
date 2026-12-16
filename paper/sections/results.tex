@@ -1,0 +1,81 @@
+\section{Results}
+\label{sec:results}
+All numbers are produced by the scripts in \texttt{experiments/} from fixed seeds (test seeds 0--9 for E1--E2, seeds 0--4 for the sweeps) with the hyper-parameters selected on the disjoint validation seeds. Values are means with 95\% confidence intervals over seeds. In E1--E7, tokens, latency and cost come from the simulated LLM (Sec.~\ref{sec:setup}); E8 uses a real model. Only \emph{relative} differences are meaningful.
+
+\subsection{E1: Main comparison}
+Table~\ref{tab:main} compares the systems on the drifting workload. Without any drift handling the template memory is unsafe: \textsf{StaticTemplate} reaches only $82.4\pm4.9\%$ accuracy ($17.1\%$ of all queries are answered by a wrong reused SQL) and the \textsf{GPTCache-style} cache $70.1\pm5.6\%$ ($28.7\%$ wrong reuse, also because its raw-text similarity matches questions that differ in a literal). \textsf{StaticTemplate+FB} and \textsf{FullFlush} recover to the level of \textsf{NoMemory} ($97.3\%$ and $97.6\%$ versus $97.2\%$), but at different costs: \textsf{FullFlush} needs $0.22$ SQL-generation calls per query ($183.9$ tokens) because it discards every entry on any catalog change, while \textsf{StaticTemplate+FB} keeps $2.2\%$ wrong reuse because it only learns about stale entries from user feedback.
+
+\sys{} (core) obtains the highest accuracy among the memory systems ($98.7\pm0.6\%$) with the lowest wrong-reuse rate ($0.83\pm0.50\%$), $0.15$ SQL calls per query and $155.0\pm8.3$ tokens per query, i.e.\ $69.1\%$ fewer tokens than \textsf{NoMemory} (paired CI $[68.2,69.9]$). Adding response templates (\textsf{Ours+RT}) lowers this to $91.3\pm14.3$ tokens (about $82\%$ fewer than \textsf{NoMemory}); modelled latency falls from $1.91$\,s to $1.15$\,s (core) and $0.43$\,s (+RT), and the modelled cost per query from $2.1\cdot10^{-3}$ to $0.89\cdot10^{-3}$ and $0.47\cdot10^{-3}$ dollars. Paired bootstrap differences (Table~\ref{tab:stats}) show that \sys{} improves accuracy over \textsf{StaticTemplate+FB} by $+1.33$\,pp [$+1.12,+1.56$] while using $2.1\%$ [$1.2,2.9$] fewer tokens, and over \textsf{FullFlush} by $+1.04$\,pp [$+0.43,+1.81$] with $15.7\%$ [$14.8,16.7$] fewer tokens. The gain over the feedback-only baseline is therefore small in accuracy and tokens; the large gaps are against the baselines without drift handling.
+
+\emph{A caveat on NoMemory.} \sys{} is $1.5$\,pp \emph{more} accurate than \textsf{NoMemory}. This is a property of the simulated error model: the oracle's mistakes are independent per generation, whereas a stored SQL, once confirmed (by feedback or by repeated successful reuse), is not re-drawn. We do not claim that memory improves accuracy of a real LLM; the claim is only that it does not cost accuracy here.
+
+\inputtable{main}
+\begin{figure}[t]
+\centering
+\figfile{F1_rolling_accuracy}{\columnwidth}
+\caption{Rolling execution accuracy (50-query window, mean over 10 seeds). Dotted lines mark drift events. Static memories without invalidation collapse after the silent unit change and never recover; feedback-based eviction recovers slowly.}
+\label{fig:rolling}
+\end{figure}
+Figure~\ref{fig:rolling} shows that after the silent unit change (query $\approx$507) \textsf{StaticTemplate} drops to about $67\%$ and stays near $75$--$80\%$ for the rest of the stream, since nothing ever removes the stale entries that still execute. \textsf{StaticTemplate+FB} drops to about $78\%$ and needs roughly 200 queries to recover, because the feedback arrives for only $20\%$ of answers and evicts one entry at a time. \sys{} and \textsf{FullFlush} show no visible dip; both detect the change through the fingerprints within one poll interval.
+\begin{figure}[t]
+\centering
+\figfile{F2_cumulative_llm_calls}{\columnwidth}
+\caption{Cumulative SQL-generation LLM calls. \textsf{FullFlush} accumulates extra calls after catalog changes; \sys{} re-generates only the invalidated entries.}
+\label{fig:calls}
+\end{figure}
+
+\subsection{E2: Ablations}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} remove one component at a time from \sys{} (core). Ranked by their effect on accuracy and wrong reuse: (1) \emph{fine-grained invalidation} is by far the most important component (accuracy $98.7\to80.4\%$, wrong reuse $0.8\to19.2\%$ without it); (2) the \emph{fingerprint gate} avoids near-miss matches ($98.7\to93.3\%$ without it) but also lowers the hit rate, so removing it reduces tokens ($155\to136$) at the price of $6.4\%$ wrong reuse; (3) \emph{feedback} reduces wrong reuse from $1.62$ to $0.83\%$. Three components show \emph{no measurable benefit} in this benchmark: removing the \emph{confidence tiers} or the \emph{decay} leaves accuracy unchanged ($98.8\%$, within the confidence interval) and increases tokens slightly ($160.2$ and $161.2$, i.e.\ $+3.4\%$ and $+4.0\%$); removing the \emph{quick validation} gives \emph{identical} numbers because the empty-result sanity check never fired in these runs ($0.00\%$ of queries) --- invalidation already removed the stale entries it was designed to catch. We keep these components in the design for completeness but do not claim they are needed; validating them requires workloads with undetected drift or non-stationary query popularity.
+\inputtable{ablation}
+\begin{figure}[t]
+\centering
+\figfile{F5_ablation}{\columnwidth}
+\caption{Ablation summary (mean $\pm$ 95\% CI over 10 seeds).}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{E3: Poll interval}
+Fig.~\ref{fig:poll} and Table~\ref{tab:poll} vary the fingerprint poll interval $P$. Drift stays undetected for up to $P$ queries, so wrong reuse in the 50-query windows after a drift event grows from $1.4\%$ ($P=1$) to $2.3\%$ ($P=5,10$), $4.6\%$ ($P=25$) and $10.8\%$ ($P\ge100$), and overall accuracy falls from $98.2\%$ to $94.7\%$ ($P=250$), while tokens are unchanged (the memory is the same) and monitoring passes drop from $2000$ to $8$. The measured wall-clock overhead per query falls from about $9.3$\,ms to $2.0$\,ms; these timings include SQLite execution and were taken while experiments shared two CPU cores, so they are indicative only. The validation grid ($P\in\{5,10,25\}$) was flat in accuracy, so we use $P=10$.
+\begin{figure}[t]
+\centering
+\figfile{F4_poll_interval}{\columnwidth}
+\caption{Effect of the poll interval (mean $\pm$ 95\% CI over 5 seeds).}
+\label{fig:poll}
+\end{figure}
+\inputtable{poll}
+
+\subsection{E4: Accuracy--cost trade-off}
+Fig.~\ref{fig:pareto} places each system and the threshold sweeps in the tokens--accuracy plane (Table~\ref{tab:thresholds}). The \textsf{GPTCache-style} cache can only buy accuracy with tokens: a threshold of $0.95$ gives $94.3\%$ accuracy but $388$ tokens per query, while $0.70$ gives $153$ tokens and $36.0\%$ accuracy. No point of its curve is competitive with the template-based systems, and \sys{} ($\approx$154 tokens, $98.1\%$ on these five seeds) is not dominated by any evaluated configuration; \textsf{StaticTemplate} is insensitive to its similarity threshold ($0.6$--$0.8$ give identical results) because slot compatibility and the fingerprint already decide most matches.
+\begin{figure}[t]
+\centering
+\figfile{F3_pareto_tokens_vs_accuracy}{\columnwidth}
+\caption{Tokens per query versus execution accuracy, including threshold sweeps of the cache baselines.}
+\label{fig:pareto}
+\end{figure}
+\inputtable{thresholds}
+
+\subsection{E5: Per-drift-type behaviour}
+Table~\ref{tab:drift} reports accuracy in the 50 queries after each event. \emph{Loud} events (column and table renames) are repaired by every template system that falls back to the LLM on an execution error; the remaining gap of \textsf{StaticTemplate} in those windows ($76.0\%$ and $80.6\%$) is the earlier silent unit-change error that it never repairs. The \emph{silent} events are the discriminating ones: after the unit change \textsf{StaticTemplate} reaches $68.8\%$ and \textsf{StaticTemplate+FB} $77.6\%$, whereas \sys{} reaches $96.6\%$ and \textsf{FullFlush} $96.2\%$ (\textsf{NoMemory}: $97.4\%$). After the value recode \textsf{StaticTemplate+FB} already reaches $99.0\%$ (the recode only affects queries that filter on the customer region, so presumably fewer answers are exposed in the window), while \textsf{StaticTemplate} stays at $76.0\%$. Benign events (add column, data growth) do not harm \sys{} ($98.6\%$ and $99.2\%$), and the fingerprints raised no invalidation for them: across the ten runs \sys{} invalidated $39.7$ entries on average, none during benign events, whereas \textsf{FullFlush} discarded $250$ entries, $50$ of which on benign events.
+\inputtable{drift_types}
+\begin{figure}[t]
+\centering
+\figfile{F6_execution_paths}{\columnwidth}
+\caption{Share of queries answered by each execution path.}
+\label{fig:paths}
+\end{figure}
+With the tuned thresholds $81\%$ of queries are answered by direct reuse and $4\%$ by reuse with quick validation; the rest use the LLM.
+
+\subsection{E6: No-drift control}
+Table~\ref{tab:nodrift} repeats the comparison without drift to measure what the safety machinery costs. \sys{} loses nothing: $98.3\pm1.3\%$ accuracy, $140.4$ tokens, $0.13$ SQL calls and an $86.8\%$ hit rate, versus $98.0\%$, $145.9$, $0.15$ and $85.3\%$ for \textsf{StaticTemplate} (the slightly higher hit rate comes from score-based eviction under the capacity limit). \textsf{FullFlush} equals \textsf{StaticTemplate} when nothing changes, as expected.
+\inputtable{nodrift}
+
+\subsection{E7: Sensitivity and statistics}
+Tables~\ref{tab:noise} and~\ref{tab:perr} vary the encoder noise and the LLM error rate. \sys{} is unaffected by noise up to $\sigma=0.30$; at $\sigma=0.45$ the hit rate falls to $76.4\%$ and tokens rise to $189.7$ with a wide interval ($97.0\pm3.9\%$ accuracy). For LLM error rates $0$, $0.05$, $0.10$ the accuracy of \textsf{NoMemory} is $100.0$, $97.1$, $94.5\%$, of \textsf{StaticTemplate+FB} $98.2$, $96.7$, $95.8\%$ and of \sys{} $99.9$, $98.1$, $97.2\%$; again, the benefit over \textsf{NoMemory} at higher error rates reflects the independent-error assumption. Table~\ref{tab:stats} gives the paired bootstrap intervals quoted above.
+\inputtable{sens_noise}
+\inputtable{sens_perr}
+\inputtable{stats}
+
+\subsection{E8: Real-LLM validation}
+To check that the findings are not an artefact of the simulated oracle, we re-ran the four most relevant systems with a real model (Claude Haiku~5.5 through the Anthropic API) on three seeds of 250 queries each (same workload, data and drift events; the drift schedule is scaled to the shorter stream). Only SQL generation is sent to the model, with a fixed prompt that contains the current schema notes and output conventions; identical prompts are cached so that systems issuing the same question against the same schema state share one call. The estimated spend, computed with conservative prices, was \$1.96. Table~\ref{tab:real} reports the results.
+\inputtable{real_llm}
+The picture agrees qualitatively with the simulation. The real model is accurate on this small schema ($99.5\pm0.6\%$ for \textsf{NoMemory}). \sys{} keeps accuracy ($99.2\pm1.0\%$) while using $68.5\%$ fewer tokens and $82.6\%$ less wall-clock time per query than \textsf{NoMemory}, and $40\%$ fewer tokens and $40\%$ less time than \textsf{FullFlush}, which also has the same accuracy. \textsf{StaticTemplate+FB} saves slightly more tokens ($72.3\%$) but loses accuracy under silent drift ($88.1\pm17.8\%$; one seed fell to $80.0\%$) because in a stream of only 250 queries feedback has little time to repair stale entries. The confidence intervals are wide (three seeds, $\mathrm{df}=2$), so these numbers support the direction of the simulated results rather than their exact size. Latency here is the measured wall-clock time of each model call plus local processing; for cached calls the original latency is replayed.

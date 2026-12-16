@@ -1,0 +1,58 @@
+\section{Method: Schema-Version-Aware Evolving Memory}
+\label{sec:method}
+\sys{} wraps an arbitrary SQL-generating LLM. For each question it (1) parses and fingerprints the question, (2) searches memory, (3) decides between direct reuse, validated reuse and full LLM reasoning, (4) executes, (5) routes the response, and (6) updates the memory (Fig.~\ref{fig:pipeline}). A background monitor compares schema fingerprints and invalidates affected entries.
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{c}
+Question $\rightarrow$ parse (slots, intent, fingerprint) \\
+$\downarrow$ \\
+Memory search (same slots + fingerprint, non-stale) \\
+$\downarrow$ \\
+Decision: $C=\mathrm{sim}\cdot p_e$ \;$\rightarrow$\; \textbf{direct} / \textbf{validate} / \textbf{LLM} \\
+$\downarrow$ \\
+Execute $\rightarrow$ response router (template | LLM) \\
+$\downarrow$ \\
+Update: reward, penalty, replace, decay, evict\\
+\end{tabular}
+\caption{Per-query pipeline. The schema monitor runs every $P$ queries and marks entries stale.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Question parsing and structural fingerprint}
+Literals in the question are replaced by typed \emph{slots}: a categorical value becomes \texttt{<cat:}$col$\texttt{>}, a number becomes \texttt{<num>}. The parser also assigns an operation \emph{intent} (count, sum, avg, max, min, top-$n$, group-count, join-aggregate) and a structural \emph{query fingerprint} built from the intent, the schema-grounded terms of the question and, for aggregation, the aggregate concept. A bag of canonical concept tokens (uni- and bi-grams, with synonyms mapped to concepts) is hashed into a unit vector; similarity is the cosine of two such vectors. In our experiments this parser is a lexicon-based stand-in for a neural encoder and NLU stack (Sec.~\ref{sec:discussion}).
+
+\subsection{SQL templatisation with typed slots}
+When the LLM produces SQL for a question, string and numeric literals in the SQL are aligned in order with the question's slots and replaced by placeholders, giving a template and a list of slot specifications. A \emph{round-trip check} (re-instantiating the template with the original values must reproduce the SQL exactly) guards against misalignment; entries failing it are not stored. A categorical slot whose physical literal equals the question value is \emph{identity} and generalises to unseen values. If the two differ (e.g.\ \texttt{West} stored as \texttt{'W'} after a recode), the slot is non-identity and keeps a per-value binding; instantiation for an unseen value fails and falls through to the LLM, which then adds the binding. An entry also stores the set $\mathcal{D}(e)$ of physical (table, column) pairs referenced by its SQL, extracted by matching identifiers against the live catalogue.
+
+\subsection{Column-level fingerprints and fine-grained invalidation}
+\label{sec:fingerprints}
+Every $P$ queries the monitor computes a fingerprint $\phi(T,c)$ for each column of each table in the live catalogue:
+\begin{itemize}
+  \item numeric non-key column: declared type and a magnitude bucket $\lfloor 2\log_{10}(\overline{|x|}+\epsilon)\rfloor$, so that a $\times100$ unit change moves the bucket while data growth does not;
+  \item low-cardinality text column ($\le 12$ distinct values): a hash of the sorted value set, so that recoding changes it;
+  \item other columns: type only; each table also has an existence key $(T,*)$.
+\end{itemize}
+Let $\Delta_k$ be the set of keys whose fingerprint changed or disappeared since the previous poll. An entry $e$ is marked \emph{stale} iff $\mathcal{D}(e)\cap\Delta_k\neq\emptyset$. Renames make the old key disappear; newly added keys do not invalidate anything. A stale entry is never reused; when the LLM next answers a matching question the entry is \emph{replaced} (counts reset, dependencies recomputed). If the regenerated template equals the old one, it counts as an agreement and raises confidence instead. The \textsf{FullFlush} baseline instead clears the entire memory when any fingerprint differs. The poll interval $P$ trades monitoring cost against the number of queries exposed to undetected silent drift.
+
+\subsection{Confidence, decay and feedback}
+Each entry keeps decayed success and failure evidence $(s,f)$ and an estimate of its reliability
+\begin{equation}
+p_e=\frac{s+a_0}{s+f+a_0+b_0},\qquad (a_0,b_0)=(2,1).
+\end{equation}
+A successful reuse adds 1 to $s$; an execution error on reuse adds a penalty to $f$; explicit positive/negative feedback adds to $s$/$f$; a quick-validation rejection adds a smaller penalty. Evidence decays with half-life $H$ (in queries): $s,f\leftarrow 2^{-\Delta t/H}(s,f)$ since the entry's last use, so unused knowledge gradually loses the trust it earned. When the memory exceeds its capacity the entry with the lowest value (reliability, recency and reuse count) is evicted. Frequently and successfully reused entries accumulate evidence, which promotes them to the direct tier below.
+
+\subsection{Three-tier adaptive decision}
+Among non-stale entries with the same slot kinds and structural fingerprint, the best match has similarity $\mathrm{sim}$. The decision score is $C=\mathrm{sim}\cdot p_e$ and
+\[
+\text{tier}=\begin{cases}
+\textbf{direct} & C\ge\thhi,\\
+\textbf{validate} & \thlo\le C<\thhi,\\
+\textbf{LLM} & C<\thlo \text{ or no usable entry}.
+\end{cases}
+\]
+\emph{Direct} executes the instantiated SQL as is. \emph{Validate} first runs \texttt{EXPLAIN QUERY PLAN} (catching missing tables/columns without executing) and then executes; if the entry's recent results were non-empty but the new result is empty, NULL or zero, the reuse is rejected as suspicious and the LLM is called (this catches silent recode drift cheaply). Any execution error on a reused query also falls back to the LLM. The thresholds $\thhi,\thlo$ are tuned on validation seeds disjoint from the test seeds (Sec.~\ref{sec:setup}).
+
+\subsection{Response router}
+For simple results (count, sum, avg, max, min, top-$n$) the answer is verbalised by a fixed template with no LLM call; group-by and join-aggregate results go to the LLM. We evaluate this component separately because it saves tokens independently of memory safety.

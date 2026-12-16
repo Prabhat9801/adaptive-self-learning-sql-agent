@@ -1,0 +1,137 @@
+"""Real LLM backend (Anthropic Messages API) with a hard spend cap and an on-disk response cache.
+
+Design notes
+* The API key is read ONLY from the ANTHROPIC_API_KEY environment variable; it is never written to disk or logs.
+* Every paid call is added to a persistent spend ledger; once the cap is reached `BudgetExceeded` is raised.
+  Spend is estimated from the API's reported token usage with *configured* prices (default is conservative
+  and probably above the real price), so the cap errs on the safe side.
+* Responses are cached by (model, prompt) in a JSONL file. Systems that issue the same prompt (same question,
+  same schema state) share one paid call; the cached call's tokens and measured latency are replayed.
+  This also makes the comparison paired. The `temperature` parameter is not sent (deprecated for the current models), so outputs are not guaranteed deterministic.
+* Only SQL generation is sent to the model. Answer verbalisation is not called (generate_answer returns an
+  empty zero-token result), so real-LLM numbers cover SQL generation only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from .llm import LLMResult
+
+API_URL = "https://api.anthropic.com/v1/messages"
+
+SYSTEM_PROMPT = (
+    "You are a careful SQLite expert. Given the database schema and a question, write exactly one correct SQLite "
+    "query. Return only the SQL, no explanation and no markdown. Use only the tables and columns shown. "
+    "Output conventions: a single aggregate question returns one value; for 'top N' questions return the id column "
+    "and the ranked metric, ordered by the metric descending and then id ascending, with LIMIT N; for questions "
+    "grouped by a column return the group column and the aggregate, ordered by the group column; numeric "
+    "results must be expressed in the base unit described in the schema notes."
+)
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class SpendLedger:
+    def __init__(self, path: Path, cap_usd: float):
+        self.path, self.cap = Path(path), cap_usd
+        self.total = 0.0
+        self.calls = 0
+        if self.path.exists():
+            d = json.loads(self.path.read_text())
+            self.total, self.calls = d.get("usd", 0.0), d.get("calls", 0)
+
+    def check(self, reserve: float = 0.007):  # ~ worst-case cost of one more call
+        if self.total + reserve > self.cap:
+            raise BudgetExceeded(f"spend cap reached: ${self.total:.3f} of ${self.cap:.2f}")
+
+    def add(self, usd: float):
+        self.total += usd
+        self.calls += 1
+        self.path.write_text(json.dumps({"usd": round(self.total, 6), "calls": self.calls, "cap_usd": self.cap}))
+
+
+def extract_sql(text: str) -> str:
+    t = text.strip()
+    m = re.search(r"```(?:sql)?\s*(.*?)```", t, flags=re.S | re.I)
+    if m:
+        t = m.group(1).strip()
+    t = t.split(";")[0].strip()
+    return t
+
+
+class AnthropicBackend:
+    """Implements driftmem.llm.LLMBackend against the Anthropic Messages API."""
+
+    def __init__(self, model: str, ledger: SpendLedger, cache_path: Path, price_in_per_m: float = 3.0,
+                 price_out_per_m: float = 15.0, max_tokens: int = 300, transport=None):
+        key = os.environ.get("ANTHROPIC_API_KEY")
+        if transport is None and not key:
+            raise RuntimeError("ANTHROPIC_API_KEY is not set")
+        self._key = key
+        self.model, self.ledger, self.cache_path = model, ledger, Path(cache_path)
+        self.p_in, self.p_out, self.max_tokens = price_in_per_m / 1e6, price_out_per_m / 1e6, max_tokens
+        self._transport = transport or self._http
+        self.cache: dict[str, dict] = {}
+        if self.cache_path.exists():
+            for line in self.cache_path.read_text().splitlines():
+                if line.strip():
+                    r = json.loads(line)
+                    self.cache[r["k"]] = r
+        self.hits = self.misses = 0
+
+    # harness compatibility (the simulator needs the hidden query; a real model must not)
+    def bind(self, q):
+        return None
+
+    def _http(self, payload: dict) -> dict:
+        req = urllib.request.Request(
+            API_URL, data=json.dumps(payload).encode(),
+            headers={"x-api-key": self._key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        delay = 2.0
+        for attempt in range(5):
+            try:
+                return json.load(urllib.request.urlopen(req, timeout=60))
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 500, 529) and attempt < 4:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                body = e.read().decode()[:200]
+                raise RuntimeError(f"Anthropic API error {e.code}: {body}") from None
+        raise RuntimeError("unreachable")
+
+    def generate_sql(self, question: str, schema_doc: str) -> LLMResult:
+        user = f"{schema_doc}\n\nQuestion: {question}\nSQL:"
+        k = hashlib.sha256(f"{self.model}\n{SYSTEM_PROMPT}\n{user}".encode()).hexdigest()
+        rec = self.cache.get(k)
+        if rec is None:
+            self.ledger.check()
+            t0 = time.perf_counter()
+            resp = self._transport({"model": self.model, "max_tokens": self.max_tokens,
+                                    "system": SYSTEM_PROMPT, "messages": [{"role": "user", "content": user}]})
+            lat = time.perf_counter() - t0
+            text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+            u = resp.get("usage", {})
+            rec = {"k": k, "text": text, "in": int(u.get("input_tokens", 0)), "out": int(u.get("output_tokens", 0)),
+                   "lat": lat}
+            self.ledger.add(rec["in"] * self.p_in + rec["out"] * self.p_out)
+            self.cache[k] = rec
+            with self.cache_path.open("a") as f:
+                f.write(json.dumps(rec) + "\n")
+            self.misses += 1
+        else:
+            self.hits += 1
+        return LLMResult(extract_sql(rec["text"]), rec["in"], rec["out"], measured_latency=rec["lat"],
+                         cost_usd=rec["in"] * self.p_in + rec["out"] * self.p_out)
+
+    def generate_answer(self, question: str, rows) -> LLMResult:
+        return LLMResult("", 0, 0, measured_latency=0.0, cost_usd=0.0)

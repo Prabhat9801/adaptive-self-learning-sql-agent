@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Sensitivity to the simulated LLM error rate (mean $\pm$ 95\% CI over 5 seeds, 2000 queries each).}
+\label{tab:perr}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+System & LLM error rate & EX (\%) & Tokens/q & Wrong reuse/q (\%) & Hit rate (\%) \\
+\midrule
+NoMemory & 0 & 100.0 & 499.8 $\pm$ 19.3 & 0.00 & 0.0 \\
+NoMemory & 0.05 & 97.1 $\pm$ 0.8 & 499.8 $\pm$ 19.3 & 0.00 & 0.0 \\
+NoMemory & 0.1 & 94.5 $\pm$ 1.0 & 499.7 $\pm$ 19.3 & 0.00 & 0.0 \\
+\midrule
+Ours & 0 & 99.9 $\pm$ 0.1 & 154.0 $\pm$ 14.0 & 0.09 $\pm$ 0.07 & 84.8 $\pm$ 0.7 \\
+Ours & 0.05 & 98.1 $\pm$ 1.1 & 154.1 $\pm$ 14.0 & 1.31 $\pm$ 0.87 & 84.8 $\pm$ 0.7 \\
+Ours & 0.1 & 97.2 $\pm$ 0.8 & 154.2 $\pm$ 13.7 & 1.76 $\pm$ 0.81 & 84.8 $\pm$ 0.7 \\
+\midrule
+StaticTemplate+FB & 0 & 98.2 $\pm$ 0.7 & 156.5 $\pm$ 16.0 & 1.76 $\pm$ 0.66 & 84.2 $\pm$ 0.8 \\
+StaticTemplate+FB & 0.05 & 96.7 $\pm$ 0.5 & 156.3 $\pm$ 16.6 & 2.76 $\pm$ 0.42 & 84.3 $\pm$ 1.1 \\
+StaticTemplate+FB & 0.1 & 95.8 $\pm$ 0.5 & 156.9 $\pm$ 16.3 & 3.14 $\pm$ 0.31 & 84.2 $\pm$ 1.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}

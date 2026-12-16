@@ -1,0 +1,34 @@
+\section{DriftBench and Experimental Setup}
+\label{sec:setup}
+\subsection{DriftBench}
+\paragraph{Database.}
+A synthetic enterprise SQLite database with four tables: \texttt{customers} (300 rows), \texttt{products} (80), \texttt{orders} (4000) and \texttt{employees} (120), generated from a seed. Queries run against the real database, and correctness is execution-based.
+
+\paragraph{Questions.}
+A \emph{skeleton} fixes the structure of a question (intent, table, metric, filter column, grouping); there are 76 skeletons over eight intents (count, sum, avg, max, min, top-$n$, group-count, join-aggregate). A query instantiates a skeleton with a fresh literal (a categorical value, a numeric threshold, or $n$) and one of 3--4 paraphrase templates; aggregate words are also varied by synonym. Skeleton popularity follows a Zipf law (exponent 1.0), so the stream mixes frequent and rare skeletons, and exact textual repeats are uncommon while structural repeats are frequent. A workload has $N=2000$ queries. Gold SQL is regenerated against the \emph{current} physical schema (renamed names, units, recoded values) and executed on the drifted database; an answer is correct iff its result equals the gold result (floating-point tolerance).
+
+\paragraph{Drift schedule.}
+Six events are applied at fixed fractions of the stream: add a column to \texttt{orders} (15\%, benign), $\times100$ unit change of \texttt{orders.amount} (25\%, silent), rename \texttt{employees.salary} (40\%, loud), recode \texttt{customers.region} to one-letter codes (55\%, silent), insert 1500 more orders (65\%, benign), rename table \texttt{products} (80\%, loud). Each event is shifted by a few queries (3, 7, 13, 4, 11, 17) so that events do not coincide with multiples of the poll interval; otherwise detection delay would not be measured.
+
+\subsection{Simulated LLM}
+No LLM is called in the experiments. \texttt{SimulatedLLM} is a noisy oracle: it builds the SQL for the hidden benchmark specification against the \emph{current} schema (as a competent model would when given an up-to-date schema prompt) and, with probability $p_\mathrm{err}=0.05$ per generation, injects a plausible mistake (swapped aggregate, dropped filter, wrong metric, flipped comparison). The error draw depends on the query index, not on the system, so a given question receives the same mistake in every system that calls the LLM for it. Tokens are counted from the actual prompt and response strings with an approximate tokenizer (1.3 tokens per lexical unit); prompts contain the schema DDL, sample values and drift notes. Latency is modelled as $0.5+0.015\,n_\mathrm{out}+0.0003\,n_\mathrm{in}$ seconds per call plus the measured local compute; cost uses illustrative prices of \$3 and \$15 per million input/output tokens. These constants are illustrative; relative comparisons, not absolute values, are the object of study.
+
+\subsection{Systems}
+\begin{itemize}
+  \item \textsf{NoMemory}: LLM for every question.
+  \item \textsf{GPTCache-style}: a cache keyed by a character-trigram embedding of the raw question; the cached SQL is reused if the cosine similarity is at least 0.85.
+  \item \textsf{StaticTemplate}: our simplified re-implementation of slot-template reuse (typed slots, structural-fingerprint gate, similarity threshold), with no invalidation, confidence or feedback. It is \emph{not} the MEM-SQL system.
+  \item \textsf{StaticTemplate+FB}: as above, but an entry is evicted on negative user feedback.
+  \item \textsf{FullFlush}: \textsf{StaticTemplate} plus the fingerprint monitor, clearing the whole memory on any change.
+  \item \sys{} (``Ours''): fine-grained invalidation, confidence with decay and feedback, three tiers. \textsf{Ours+RT} adds the response router; in the main comparison it is reported separately so that response templates do not confound the memory comparison.
+\end{itemize}
+All memory systems have capacity 50. Memory hyper-parameters of \sys{} ($\thhi,\thlo$; the half-life, penalties and poll interval are fixed at the defaults in Sec.~\ref{sec:method} with $P=10$ and $H=400$ unless varied) are selected on validation seeds disjoint from the test seeds: the grid $\thhi\in\{0.7,0.8,0.9\}$, $\thlo\in\{0.45,0.55,0.65\}$, $P\in\{5,10,25\}$ (27 configurations) is evaluated on three validation seeds (100--102) and we pick, among the configurations whose mean accuracy is within 0.5\,pp of the best, the one with the fewest tokens per query. The selected values are $\thhi=0.70$, $\thlo=0.55$ and $P=10$ (the grid was flat in $P$). The encoder noise (simulating a neural encoder) is $\sigma=0.30$.
+
+\subsection{Feedback, seeds and metrics}
+After each answer, with probability 0.2 a simulated user gives thumbs-up or thumbs-down according to the true correctness; only \textsf{StaticTemplate+FB} and \sys{} use it. Every (system, seed) pair uses the same workload, data, drift and LLM-error draws. We use ten test seeds (0--9) for the main comparison and ablations and five (0--4) for the sweeps and report means with 95\% confidence intervals and paired bootstrap intervals of differences.
+
+\paragraph{Metrics.}
+(i) Execution accuracy (EX); (ii) \emph{wrong-reuse rate}: fraction of reused answers that are wrong, and wrong reuses per query; (iii) tokens per query (SQL generation plus response), LLM calls per query and SQL-generation call rate; (iv) hit rate and tier shares; (v) modelled latency and cost, and measured local overhead; (vi) accuracy and wrong reuse in the 50 queries after each harmful drift event; (vii) invalidations and false invalidations (entries invalidated in polling windows containing only benign events).
+
+\paragraph{Experiments.}
+E1 main comparison; E2 ablations; E3 poll-interval sweep (silent-error exposure versus monitoring cost); E4 similarity-threshold sweep of the GPTCache-style cache against \sys{} (accuracy--token trade-off); E5 per-drift-type windows; E6 no-drift control (what safety machinery costs when nothing changes); E7 sensitivity to encoder noise and LLM error rate.

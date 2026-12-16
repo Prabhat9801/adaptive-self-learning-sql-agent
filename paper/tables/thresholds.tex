@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Similarity-threshold sweeps of the cache baselines (mean $\pm$ 95\% CI over 5 seeds, 2000 queries each).}
+\label{tab:thresholds}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+System & Threshold & EX (\%) & Tokens/q & Wrong reuse/q (\%) & Hit rate (\%) \\
+\midrule
+GPTCache-style & 0.7 & 36.0 $\pm$ 10.2 & 153.4 $\pm$ 7.0 & 63.55 $\pm$ 10.20 & 85.0 $\pm$ 2.1 \\
+GPTCache-style & 0.75 & 44.4 $\pm$ 11.5 & 186.8 $\pm$ 14.9 & 54.94 $\pm$ 11.42 & 76.8 $\pm$ 1.1 \\
+GPTCache-style & 0.8 & 54.8 $\pm$ 11.5 & 225.7 $\pm$ 15.5 & 44.24 $\pm$ 11.40 & 67.2 $\pm$ 1.7 \\
+GPTCache-style & 0.85 & 67.1 $\pm$ 9.0 & 279.9 $\pm$ 21.0 & 31.57 $\pm$ 9.15 & 53.7 $\pm$ 3.4 \\
+GPTCache-style & 0.9 & 82.5 $\pm$ 8.8 & 339.6 $\pm$ 22.5 & 15.51 $\pm$ 8.86 & 39.1 $\pm$ 5.3 \\
+GPTCache-style & 0.95 & 94.3 $\pm$ 3.5 & 388.2 $\pm$ 27.2 & 3.31 $\pm$ 3.62 & 27.4 $\pm$ 4.0 \\
+\midrule
+StaticTemplate & 0.6 & 78.5 $\pm$ 9.0 & 151.5 $\pm$ 12.9 & 20.98 $\pm$ 8.92 & 85.5 $\pm$ 1.2 \\
+StaticTemplate & 0.7 & 78.7 $\pm$ 8.9 & 154.5 $\pm$ 13.0 & 20.81 $\pm$ 8.82 & 84.7 $\pm$ 1.2 \\
+StaticTemplate & 0.8 & 78.7 $\pm$ 8.9 & 154.5 $\pm$ 13.2 & 20.81 $\pm$ 8.82 & 84.7 $\pm$ 1.2 \\
+StaticTemplate & 0.9 & 82.0 $\pm$ 7.2 & 180.3 $\pm$ 51.9 & 17.24 $\pm$ 7.40 & 78.8 $\pm$ 8.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,36 @@
+\section{Problem Formulation and Threat Model}
+\label{sec:problem}
+A text-to-SQL agent answers a stream of questions $q_1,\dots,q_N$ over a database whose schema and contents evolve. At time $t$ the database is in state $D_t$. The agent may call an LLM to produce SQL $s_t$, or reuse SQL stored in memory $M$. The answer is correct if executing $s_t$ on $D_t$ returns the same result as the gold SQL for $q_t$ on $D_t$ (execution accuracy).
+
+\paragraph{Objective.}
+Minimise LLM tokens (and calls) subject to keeping the rate of \emph{wrong reused answers} close to that of calling the LLM every time:
+\[
+\min\; \mathbb{E}[\text{tokens per query}] \quad \text{s.t.}\quad \Pr[\text{wrong}\mid \text{reused}]\ \text{small}.
+\]
+
+\paragraph{Loud versus silent staleness.}
+A reused query is \emph{stale} when the gold SQL for the same question has changed since it was stored. A stale query is \emph{loud} if it raises an execution error and \emph{silent} if it executes and returns a wrong result. Loud staleness is recoverable by any system that falls back to the LLM on error. Silent staleness is not detectable from execution status and is therefore the central threat.
+
+\paragraph{Drift taxonomy.}
+Table~\ref{tab:drift-taxonomy} lists the events used in this paper. \emph{Benign} events do not change the correct SQL of any existing question and should not trigger invalidation; unnecessary invalidation is a cost.
+\begin{table}[t]
+\centering
+\caption{Drift events (and how they affect cached SQL).}
+\label{tab:drift-taxonomy}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Event & Effect on cached SQL & Class \\
+\midrule
+Add column & none & benign \\
+Data growth & none & benign \\
+Rename column & execution error & loud \\
+Rename table & execution error & loud \\
+Unit change (\texttt{amount}$\times$100) & wrong numbers & silent \\
+Value recode (\texttt{West}$\rightarrow$\texttt{W}) & empty/zero results & silent \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Threat model and assumptions.}
+The agent can inspect the live catalogue and run cheap aggregate queries on it (type, mean magnitude, distinct values). A drift is \emph{detectable} only if it changes these statistics. A purely semantic redefinition that leaves names, types and data statistics unchanged (e.g.\ a changed business definition of ``active customer'') is outside what fingerprints can see; we state this as a limitation. Users may occasionally give explicit feedback on answers.

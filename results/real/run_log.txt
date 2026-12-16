@@ -1,0 +1,13 @@
+﻿seed=0 NoMemory           EX=0.996 tok=737 sqlcalls/q=1.00 wrong_reuse/q=0.000 lat=2.55s  spent=$0.716  (294s)
+seed=0 StaticTemplate+FB  EX=0.936 tok=188 sqlcalls/q=0.27 wrong_reuse/q=0.064 lat=0.36s  spent=$0.716  (1s)
+seed=0 FullFlush          EX=1.000 tok=351 sqlcalls/q=0.49 wrong_reuse/q=0.000 lat=0.66s  spent=$0.716  (1s)
+seed=0 Ours               EX=0.996 tok=210 sqlcalls/q=0.30 wrong_reuse/q=0.004 lat=0.40s  spent=$0.716  (1s)
+seed=1 NoMemory           EX=0.996 tok=712 sqlcalls/q=1.00 wrong_reuse/q=0.000 lat=2.44s  spent=$1.295  (262s)
+seed=1 StaticTemplate+FB  EX=0.908 tok=212 sqlcalls/q=0.30 wrong_reuse/q=0.088 lat=0.40s  spent=$1.295  (1s)
+seed=1 FullFlush          EX=0.992 tok=384 sqlcalls/q=0.53 wrong_reuse/q=0.004 lat=0.72s  spent=$1.295  (0s)
+seed=1 Ours               EX=0.988 tok=227 sqlcalls/q=0.32 wrong_reuse/q=0.008 lat=0.43s  spent=$1.295  (0s)
+seed=2 NoMemory           EX=0.992 tok=733 sqlcalls/q=1.00 wrong_reuse/q=0.000 lat=3.03s  spent=$1.957  (346s)
+seed=2 StaticTemplate+FB  EX=0.800 tok=205 sqlcalls/q=0.30 wrong_reuse/q=0.196 lat=0.47s  spent=$1.957  (0s)
+seed=2 FullFlush          EX=0.996 tok=419 sqlcalls/q=0.59 wrong_reuse/q=0.000 lat=0.93s  spent=$1.957  (1s)
+seed=2 Ours               EX=0.992 tok=251 sqlcalls/q=0.36 wrong_reuse/q=0.004 lat=0.57s  spent=$1.957  (1s)
+total estimated spend: $1.957 of $2.00
