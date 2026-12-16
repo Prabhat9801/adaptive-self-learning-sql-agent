@@ -1,0 +1,55 @@
+\ChapterOpen{2}{Literature Review}{Literature Review}
+
+\section{Text-to-SQL with Large Language Models}
+Early text-to-SQL research was driven by the Spider dataset~\cite{yu2018spider}, a large human-labelled cross-domain benchmark for semantic parsing. BIRD~\cite{li2023bird} later introduced large, noisy, real-world databases and showed that even strong LLMs were far from human performance on them. Prompting-based systems then improved results considerably: DIN-SQL decomposes the task into sub-problems with self-correction~\cite{pourreza2023dinsql}, DAIL-SQL studies prompt representation and example selection~\cite{gao2024dailsql}, and CHESS uses contextual retrieval and schema pruning to make synthesis efficient~\cite{talaei2024chess}. A survey of LLM-based text-to-SQL organises these approaches~\cite{hong2025survey}. Spider~2.0 moves to real enterprise workflows and motivates agentic systems that interact with the database over several steps~\cite{lei2024spider2}.
+
+All of these systems concentrate on \emph{how to generate the SQL once}. Their cost grows with every question, because each question is solved independently. The present project is orthogonal to them: our memory layer sits in front of whichever generator is used and decides \emph{whether} to call it.
+
+\section{Caching and Memory for LLM Applications}
+\subsection{Semantic caches}
+GPTCache~\cite{bang2023gptcache} stores LLM responses and returns a cached response when the embedding of a new query is close enough to a stored one. MeanCache~\cite{gill2025meancache} is a user-centric semantic cache that also takes context into account and reduces cost on the user side. Embedding similarity is efficient, but it is unsafe for SQL: a changed literal, aggregate or column barely moves a sentence embedding, so a cache can return the SQL of a \emph{similar but different} question. Our experiments show this clearly (Chapter~6).
+
+\subsection{Plan and trajectory memories}
+Agentic Plan Caching~\cite{agenticplancache2025} extracts structured plans from agent executions and reuses them at test time, reducing serving cost and latency. AgentSM~\cite{agentsm2026} builds a semantic memory of reasoning trajectories for agentic text-to-SQL. In its reported evaluation, however, the input-token counts in one of its tables are higher than those of the compared agents, which shows that trajectory memory does not automatically save tokens; the paper also does not discuss schema changes or stale memory.
+
+\subsection{Template and long-term memories for SQL}
+MEM-SQL~\cite{memsql2026} stores verified query templates with typed slots and reports large gains on its HARE benchmark (execution accuracy rising from 37.1\% to 50.0\% with about 77\% fewer input tokens and about 69\% lower latency). Its authors state that the system is evaluated with static memory, that HARE does not model schema drift, and that the effect of adding, updating and retiring memory in dynamic settings remains open. MERIT~\cite{merit2026} proposes a dual-level long-term memory for text-to-SQL agents; we found no treatment of invalidation after database changes in it. Singh~\cite{singh2026semcache} proposes a dual-threshold semantic cache for natural-language-to-\emph{Python} analytics and reports a 67\% cache utilisation and 40--60\% token reduction on proprietary production data; this target is code generation, not SQL.
+
+\subsection{Cost-aware LLM usage}
+FrugalGPT~\cite{chen2023frugalgpt} reduces cost by routing queries among models of different price. This is complementary to memory: a query answered from memory needs no model at all. Reflexion~\cite{shinn2023reflexion} lets agents improve through stored verbal feedback; our feedback mechanism is simpler and numeric, but follows the same idea of learning from outcomes without weight updates.
+
+\section{Schema Drift and Memory Invalidation}
+In databases, schema evolution and data drift are well-known operational facts: columns are renamed, units are changed, categorical values are recoded and tables grow. For a query memory this means that an entry that was correct when stored can later be wrong. Three invalidation strategies are possible.
+\begin{enumerate}
+  \item \textbf{No invalidation} (static memory). Entries live forever; loud failures are caught by execution errors, silent failures are not.
+  \item \textbf{Flush on change.} The whole memory is cleared when anything in the catalog changes. This is safe but discards valid entries, including after harmless changes such as an added column.
+  \item \textbf{Dependency-level invalidation.} Each entry records the columns it depends on; when a column's fingerprint changes, only entries depending on it are marked stale. This is the strategy followed in this project.
+\end{enumerate}
+Detecting \emph{silent} drift requires looking at the data and not only the catalog. Our fingerprint therefore includes the column type, a magnitude bucket of the values and, for low-cardinality text columns, a hash of the value set.
+
+\section{Benchmarks and Evaluation Metrics}
+Spider and BIRD measure \emph{execution accuracy} (EX): a prediction is correct if executing it gives the same result as the gold query. We keep this metric. Memory systems additionally need cost metrics: tokens per query, number of LLM calls, cache hit rate and latency. Because reuse can fail silently, we also report the \emph{wrong-reuse rate} (fraction of queries where a memory answer was incorrect) and accuracy inside the \emph{drift window} (queries shortly after a drift event). Existing benchmarks are static and do not contain drift events, which is why we built a small generator (Chapter~4).
+
+\section{Research Gap}
+Table~\ref{tab:related} summarises the related work with respect to the properties that matter for this project.
+
+\begin{table}[H]
+\centering\small\setstretch{1.1}
+\caption{Summary of related work and the research gap}\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}lXccc@{}}
+\toprule
+\textbf{Work} & \textbf{What is stored} & \textbf{SQL} & \textbf{Saves LLM calls} & \textbf{Handles drift}\\
+\midrule
+GPTCache~\cite{bang2023gptcache} & Query embedding $\to$ response & generic & yes & no\\
+MeanCache~\cite{gill2025meancache} & User-side semantic cache & generic & yes & no\\
+Agentic Plan Caching~\cite{agenticplancache2025} & Agent plans & generic & yes & no\\
+AgentSM~\cite{agentsm2026} & Reasoning trajectories & yes & partly & not discussed\\
+MEM-SQL~\cite{memsql2026} & Typed-slot templates & yes & yes & static memory only\\
+MERIT~\cite{merit2026} & Dual-level long-term memory & yes & -- & not found\\
+Singh~\cite{singh2026semcache} & Semantic cache (NL$\to$Python) & no & yes & no\\
+\textbf{This project} & Typed-slot templates + confidence & yes & yes & \textbf{yes}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The gap is the following. Memory-based text-to-SQL agents report encouraging savings, but under a static database. None of the works above evaluates, or designs for, silent schema and data drift, where reusing a stored query gives wrong answers without raising any error. This project contributes (i) a formulation of safe reuse under drift, (ii) a dependency-level, fingerprint-based invalidation mechanism combined with confidence, decay and feedback, and (iii) an evaluation on a drift benchmark. We do not claim that template reuse itself is new.

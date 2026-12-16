@@ -1,26 +1,27 @@
-% Entries with a `verify` field have uncertain author lists/venues; see docs/LITERATURE.md.
-% The `verify` field is ignored by the bibliography style.
+% Verified against arXiv abstract pages / ACL Anthology on 2026-12-16 (see docs/LITERATURE.md).
+% Entries with a `verify` field still have unconfirmed details; the field is ignored by the bibliography style.
 
 @inproceedings{yu2018spider,
   author    = {Tao Yu and Rui Zhang and Kai Yang and Michihiro Yasunaga and Dongxu Wang and Zifan Li and James Ma and Irene Li and Qingning Yao and Shanelle Roman and Zilin Zhang and Dragomir Radev},
   title     = {Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-{SQL} Task},
-  booktitle = {Proc. EMNLP},
+  booktitle = {Proc. Conference on Empirical Methods in Natural Language Processing (EMNLP)},
   year      = {2018}
 }
 
 @inproceedings{li2023bird,
-  author    = {Jinyang Li and Binyuan Hui and others},
+  author    = {Jinyang Li and Binyuan Hui and Ge Qu and Jiaxi Yang and Binhua Li and Bowen Li and Bailin Wang and Bowen Qin and Rongyu Cao and Ruiying Geng and Nan Huo and Xuanhe Zhou and Chenhao Ma and Guoliang Li and Kevin C. C. Chang and Fei Huang and Reynold Cheng and Yongbin Li},
   title     = {Can {LLM} Already Serve as a Database Interface? A Big Bench for Large-Scale Database Grounded Text-to-{SQL}s},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
   year      = {2023},
   note      = {arXiv:2305.03111}
 }
 
-@article{lei2024spider2,
-  author  = {Fangyu Lei and others},
-  title   = {Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-{SQL} Workflows},
-  journal = {arXiv preprint arXiv:2411.07763},
-  year    = {2024}
+@inproceedings{lei2024spider2,
+  author    = {Fangyu Lei and Jixuan Chen and Yuxiao Ye and Ruisheng Cao and Dongchan Shin and Hongjin Su and Zhaoqing Suo and Hongcheng Gao and Wenjing Hu and Pengcheng Yin and Victor Zhong and Caiming Xiong and Ruoxi Sun and Qian Liu and Sida Wang and Tao Yu},
+  title     = {Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-{SQL} Workflows},
+  booktitle = {International Conference on Learning Representations (ICLR), Oral},
+  year      = {2025},
+  note      = {arXiv:2411.07763}
 }
 
 @inproceedings{pourreza2023dinsql,
@@ -34,9 +35,10 @@
 @article{gao2024dailsql,
   author  = {Dawei Gao and Haibin Wang and Yaliang Li and Xiuyu Sun and Yichen Qian and Bolin Ding and Jingren Zhou},
   title   = {Text-to-{SQL} Empowered by Large Language Models: A Benchmark Evaluation},
-  journal = {Proc. VLDB Endowment},
-  year    = {2024},
-  note    = {arXiv:2308.15363 (DAIL-SQL)}
+  journal = {arXiv preprint arXiv:2308.15363},
+  year    = {2023},
+  note    = {DAIL-SQL},
+  verify  = {published venue (VLDB 2024?) not shown on the arXiv page}
 }
 
 @article{talaei2024chess,
@@ -46,50 +48,53 @@
   year    = {2024}
 }
 
-@article{hong2024survey,
-  author  = {Zijin Hong and others},
+@article{hong2025survey,
+  author  = {Zijin Hong and Zheng Yuan and Qinggang Zhang and Hao Chen and Junnan Dong and Feiran Huang and Xiao Huang},
   title   = {Next-Generation Database Interfaces: A Survey of {LLM}-based Text-to-{SQL}},
-  journal = {arXiv preprint arXiv:2406.08426},
-  year    = {2024},
-  verify  = {author list and final venue}
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  year    = {2025},
+  note    = {arXiv:2406.08426}
 }
 
 @article{shinn2023reflexion,
   author  = {Noah Shinn and Federico Cassano and Edward Berman and Ashwin Gopinath and Karthik Narasimhan and Shunyu Yao},
   title   = {Reflexion: Language Agents with Verbal Reinforcement Learning},
   journal = {arXiv preprint arXiv:2303.11366},
-  year    = {2023}
+  year    = {2023},
+  verify  = {published venue (NeurIPS 2023?) not shown on the arXiv page}
 }
 
 @article{chen2023frugalgpt,
   author  = {Lingjiao Chen and Matei Zaharia and James Zou},
   title   = {{FrugalGPT}: How to Use Large Language Models While Reducing Cost and Improving Performance},
   journal = {arXiv preprint arXiv:2305.05176},
-  year    = {2023}
+  year    = {2023},
+  verify  = {published venue (TMLR?) not shown on the arXiv page}
 }
 
 @inproceedings{bang2023gptcache,
   author    = {Fu Bang},
   title     = {{GPTCache}: An Open-Source Semantic Cache for {LLM} Applications Enabling Faster Answers and Cost Savings},
-  booktitle = {Proc. 3rd Workshop for Natural Language Processing Open Source Software (NLP-OSS), EMNLP},
+  booktitle = {Proc. 3rd Workshop for Natural Language Processing Open Source Software (NLP-OSS), EMNLP 2023},
+  pages     = {212--218},
   year      = {2023},
-  verify    = {page numbers}
+  note      = {ACL Anthology 2023.nlposs-1.24}
 }
 
-@article{gill2024meancache,
-  author  = {Waris Gill and others},
-  title   = {{MeanCache}: User-Centric Semantic Caching for {LLM} Web Services},
-  journal = {arXiv preprint arXiv:2403.02694},
-  year    = {2024},
-  verify  = {author list, title of final version, venue}
+@inproceedings{gill2025meancache,
+  author    = {Waris Gill and Mohamed Elidrisi and Pallavi Kalapatapu and Ammar Ahmed and Ali Anwar and Muhammad Ali Gulzar},
+  title     = {{MeanCache}: User-Centric Semantic Caching for {LLM} Web Services},
+  booktitle = {Proc. IEEE International Parallel and Distributed Processing Symposium (IPDPS)},
+  year      = {2025},
+  note      = {arXiv:2403.02694; earlier title ``Privacy-Aware Semantic Cache for Large Language Models''}
 }
 
-@article{agenticplancache2025,
-  author  = {{Authors to be verified}},
-  title   = {Agentic Plan Caching: Test-Time Memory for Fast and Cost-Efficient {LLM} Agents},
-  journal = {arXiv preprint arXiv:2506.14852},
-  year    = {2025},
-  verify  = {authors; reported cost reduction differs between arXiv v1 (46.6%) and OpenReview version (50.3%)}
+@inproceedings{agenticplancache2025,
+  author    = {Qizheng Zhang and Michael Wornow and Gerry Wan and Kunle Olukotun},
+  title     = {Agentic Plan Caching: Test-Time Memory for Fast and Cost-Efficient {LLM} Agents},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2025},
+  note      = {arXiv:2506.14852; first version titled ``Cost-Efficient Serving of LLM Agents via Test-Time Plan Caching''}
 }
 
 @article{agentsm2026,
@@ -100,25 +105,22 @@
 }
 
 @article{memsql2026,
-  author  = {Xiaoqi Wang and others},
+  author  = {Xiaoqi Wang and Wenqi Pei and Shizheng Hou and Yilai Liu and Han Chen and Boyan Li and Yuyu Luo and Hongyang Du},
   title   = {{MEM-SQL}: Memory-Empowered Text-to-{SQL}},
   journal = {arXiv preprint arXiv:2611.18338},
-  year    = {2026},
-  verify  = {full author list; claims about static memory/schema drift come from a summary}
+  year    = {2026}
 }
 
 @article{singh2026semcache,
   author  = {Harmohit Singh},
   title   = {Semantic Caching and Intent-Driven Context Optimization for Multi-Agent Natural Language to Code Systems: A Production Study in Enterprise Analytics},
   journal = {arXiv preprint arXiv:2601.11687},
-  year    = {2026},
-  verify  = {reported numbers taken from abstract; rest from a summary}
+  year    = {2026}
 }
 
 @article{merit2026,
-  author  = {{Authors to be verified}},
+  author  = {Yibo Wang and Nikki Lijing Kuang and Philip S. Yu and Zhewei Yao and Yuxiong He},
   title   = {Learning to Retrieve: Dual-Level Long-Term Memory for Text-to-{SQL} Agents},
   journal = {arXiv preprint arXiv:2606.00547},
-  year    = {2026},
-  verify  = {authors, title (named MERIT in secondary source), abstract not read in full}
+  year    = {2026}
 }

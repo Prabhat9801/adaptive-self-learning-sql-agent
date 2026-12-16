@@ -1,0 +1,68 @@
+\ChapterOpen{3}{Minor Project Activities}{Minor Project Activities}
+
+\section{Description of Activities}
+The project was carried out in phases, from understanding the problem to writing this report. Table~\ref{tab:phases} lists the phases and their outputs. Dates and individual responsibilities are left as placeholders to be completed by the team.
+
+\begin{table}[H]
+\centering\small\setstretch{1.1}
+\caption{Project phases and outputs}\label{tab:phases}
+\begin{tabularx}{\textwidth}{@{}clXc@{}}
+\toprule
+\textbf{No.} & \textbf{Phase} & \textbf{Activities and output} & \textbf{Period}\\
+\midrule
+1 & Problem study & Studied the idea of a self-learning SQL agent, clarified the token and latency problem. Output: problem statement. & [..]\\
+2 & Literature survey & Read text-to-SQL, caching and memory papers (AgentSM, MEM-SQL, GPTCache, MeanCache and others). Output: literature notes and research gap. & [..]\\
+3 & Novelty selection & Chose drift-aware evolving memory as the contribution; token saving treated as a result, not the novelty. Output: research plan. & [..]\\
+4 & Design & Designed typed-slot templates, structural signature gate, fingerprints, confidence and the three-tier decision engine. & [..]\\
+5 & Implementation & Implemented the \texttt{driftmem} Python package, the benchmark generator, baselines and unit tests. & [..]\\
+6 & Evaluation (simulated LLM) & Ran seven experiments over ten seeds with ablations, sweeps and a no-drift control. & [..]\\
+7 & Real-LLM validation & Ran a small experiment with a real model under a USD~2 limit. & [..]\\
+8 & Writing & Wrote a conference-style paper, verified references and prepared this report. & [..]\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tools and Technologies Used}
+Table~\ref{tab:tools} lists the tools used.
+
+\begin{table}[H]
+\centering\small\setstretch{1.1}
+\caption{Tools and technologies}\label{tab:tools}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Tool} & \textbf{Purpose}\\
+\midrule
+Python 3.10 & Implementation language for the agent, memory and experiments\\
+SQLite & Relational database used for the benchmark and for execution-based checking\\
+NumPy & Embedding vectors, statistics and bootstrap resampling\\
+Matplotlib & Figures and diagrams\\
+pytest & Unit tests (11 tests)\\
+Anthropic Messages API & Real-LLM validation (Claude Haiku 5.5) with a spending ledger\\
+\LaTeX{} / MiKTeX, BibTeX & Research paper and this report\\
+Git / GitHub & Version control and public repository\\
+AI coding assistant & Help in literature search, code drafting and writing; all outputs were reviewed and verified by the team\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Challenges Faced}
+\begin{enumerate}
+  \item \textbf{Choosing a defensible novelty.} Template and plan caching already exist. We therefore moved the contribution from ``fewer tokens'' to ``safe reuse under drift'', which the literature leaves open.
+  \item \textbf{Wrong reuse even with a perfect LLM.} Early versions reused about 4\% wrong templates (for example a SUM template for an AVG question). We added a structural signature gate and gave it to all template baselines, so that the comparison remained fair.
+  \item \textbf{Poll interval had no effect.} All drift events initially fell on multiples of the polling period, so the sweep showed nothing. Offsetting the events fixed the experiment design.
+  \item \textbf{Environment problems.} The default Python build could not install NumPy, so a separate Python~3.10 virtual environment was created; a newer pytest crashed and was pinned to an older version.
+  \item \textbf{Real-LLM budget.} A hard spending limit forced a small experiment and a shared response cache; a deprecated API parameter caused a failed first call.
+  \item \textbf{Honest evaluation.} The simulated LLM makes independent errors, so memory can appear slightly \emph{more} accurate than no memory. We state this as an artefact rather than a finding.
+  \item \textbf{Reference accuracy.} Several recent references had changed titles or venues; they were checked against their source pages, and unconfirmed details are marked.
+\end{enumerate}
+
+\section{Achievements and Contributions}
+\begin{itemize}
+  \item A working \texttt{driftmem} package with typed-slot templates, column-level fingerprints, dependency-based invalidation, confidence with decay and feedback, and a three-tier decision engine.
+  \item \textbf{DriftBench}, a generator of repeated-query workloads with benign, loud and silent drift on real SQLite databases.
+  \item Seven simulated experiments and one real-LLM experiment. With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
+  \item A test suite of 11 passing tests, a public repository and a 10-page conference-style paper.
+\end{itemize}
+
+\section{Response to the Guide's Suggestions}
+[To be completed by the team: summarise the suggestions received from the project guide during reviews and how each was addressed. No guide feedback has been recorded in the project files, so none is claimed here.]

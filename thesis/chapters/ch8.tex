@@ -1,0 +1,35 @@
+\ChapterOpen{8}{Conclusion and Future Scope}{Conclusion and Future Scope}
+
+\section{Summary of Findings}
+This project designed and evaluated a drift-aware evolving memory for LLM-based text-to-SQL agents. The memory stores typed-slot SQL templates, assigns each a Beta-posterior confidence, routes queries to direct reuse, quick validation or full LLM reasoning, and detects schema and data drift with column-level fingerprints so that only dependent entries are invalidated. On DriftBench (simulated LLM, 10 seeds $\times$ 2000 queries) the system reached 98.7\% execution accuracy while using 69.1\% fewer tokens than a no-memory agent (155 vs.\ 501 tokens per query) and keeping wrong reuse at 0.83\%. It was more accurate than a raw-similarity cache (+28.6 points) and static templates (+16.3 points), and used 15.7\% fewer tokens than a full-flush policy at comparable accuracy. Ablations showed that fine-grained invalidation is the decisive component. A small real-LLM validation (Claude Haiku 5.5, 3 seeds $\times$ 250 queries) showed 68.5\% fewer tokens and 82.6\% lower latency at 99.2\% accuracy, with wide confidence intervals.
+
+\section{Achievement of Objectives}
+\begin{table}[H]\centering\small\setstretch{1.15}
+\caption{Objectives and their status.}\label{tab:objectives}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Objective} & \textbf{Outcome}\\\midrule
+Design a drift-aware memory & Achieved: typed-slot templates, confidence tiers, fingerprint-based invalidation, decay, feedback and eviction (package \texttt{driftmem}).\\
+Build DriftBench & Achieved: synthetic SQLite benchmark with 76 skeletons, paraphrases, Zipf popularity and six drift types (benign, loud, silent).\\
+Compare against baselines & Achieved: NoMemory, GPTCache-style, StaticTemplate (our re-implementation), +FB and FullFlush; 10 seeds with paired bootstrap.\\
+Evaluate ablations and sensitivity & Achieved: component ablations, poll interval, thresholds, encoder noise, LLM error rate, no-drift control. Some components showed no measurable effect.\\
+Validate on a real LLM & Partially achieved: small run with Claude Haiku 5.5 under a \$2 cap; indicative only (3 seeds, 250 queries).\\
+Write a research paper & Achieved: 10-page IEEE-format manuscript; author details and venue selection pending.\\
+\bottomrule
+\end{tabularx}\end{table}
+
+\section{Implications and Recommendations}
+For practitioners building memory for SQL agents: (1) store reusable SQL as typed-slot templates, not raw question--answer pairs; (2) track the columns each entry depends on and monitor their fingerprints, rather than flushing everything or waiting for user complaints; (3) include silent drift (unit changes, recodings) in tests, since errors do not occur there; (4) choose the polling interval according to the acceptable window of stale answers. Savings should be measured together with wrong-reuse rate, never tokens alone.
+
+\section{Future Scope}
+\begin{itemize}[leftmargin=*]
+\item Evaluate on real databases and questions from BIRD and Spider (and enterprise-style benchmarks such as Spider~2.0) with injected drift.
+\item Run more seeds and more real-LLM trials with several models to tighten confidence intervals and to observe correlated model errors.
+\item Replace the lexical concept encoder with learned embeddings and study their noise sensitivity.
+\item Extend to multi-user and multi-tenant settings, shared memories and access control.
+\item Study when decay, confidence tiers and validation matter, using longer runs and harder workloads.
+\item Compare directly against the published MEM-SQL and AgentSM systems when their code and benchmarks are available.
+\end{itemize}
+
+\section{Concluding Remarks}
+Memory makes LLM agents cheaper, but only if it stays correct when the database changes. Our results show that tracking what each memory entry depends on gives most of the savings of reuse with a small fraction of the errors. The conclusions are bounded by the synthetic benchmark and the small real-LLM validation, and we regard confirming them on real databases as the main next step.

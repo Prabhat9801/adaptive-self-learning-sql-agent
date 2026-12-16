@@ -1,0 +1,89 @@
+% Minor Project Thesis -- format follows the CSVTU-style report layout.
+% All names / roll numbers / guide details are PLACEHOLDERS (see frontmatter/macros.tex).
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3.5cm,right=2.5cm,headheight=40pt]{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{booktabs,longtable,array,multirow,tabularx}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{url}
+\captionsetup{font=small,labelfont=bf}
+\setstretch{1.5}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\emergencystretch=2em
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,numbers=left,numberstyle=\tiny,xleftmargin=2em}
+\input{frontmatter/macros}
+
+% numbering "Table 2.1", "Figure 4.1", "(4.1)"
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\theequation}{\thechapter.\arabic{equation}}
+
+% headings: section uppercase, bold
+\titleformat{\chapter}[display]{\centering\bfseries\fontsize{16}{20}\selectfont}{\MakeUppercase{\chaptertitlename}\ \thechapter}{6pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+\titleformat{\section}{\bfseries\fontsize{13}{16}\selectfont\MakeUppercase}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12}{15}\selectfont}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\bfseries\itshape\fontsize{12}{15}\selectfont}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+
+% header / footer
+\newcommand{\hdrbox}{\parbox[c]{0.95\textwidth}{\centering\small\bfseries\Dept\\ \Univ, \City}}
+\fancypagestyle{front}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\color{blue!60!black}\leaders\hrule height \headrulewidth\hfill}}}
+\fancypagestyle{main}{\fancyhf{}\fancyhead[L]{\small\itshape\ShortTitle}\fancyhead[R]{\small\itshape\leftmark}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}}
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% chapter divider page + chapter
+\newcommand{\ChapterDivider}[2]{%
+  \clearpage\thispagestyle{empty}\vspace*{3cm}
+  \begin{center}{\bfseries\fontsize{20}{24}\selectfont CHAPTER-#1}\\[4pt]\rule{0.8\textwidth}{2pt}\\[2cm]
+  {\bfseries\fontsize{24}{30}\selectfont\MakeUppercase{#2}}\end{center}\clearpage}
+\newcommand{\ChapterOpen}[3]{\ChapterDivider{#1}{#2}\chapter{#3}\pagestyle{main}}
+
+% unnumbered front-matter headings
+\newcommand{\FrontHeading}[1]{\clearpage\thispagestyle{front}\begin{center}{\bfseries\fontsize{15}{18}\selectfont\MakeUppercase{#1}}\end{center}\vspace{6pt}}
+
+\begin{document}
+\pagenumbering{roman}\pagestyle{front}
+\input{frontmatter/cover}
+\input{frontmatter/certificates}
+\input{frontmatter/lists}
+\input{frontmatter/abstract}
+
+\clearpage\thispagestyle{front}
+\begingroup\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\setstretch{1.15}\tableofcontents\endgroup
+
+\clearpage\pagenumbering{arabic}\pagestyle{main}
+\input{chapters/ch1}
+\input{chapters/ch2}
+\input{chapters/ch3}
+\input{chapters/ch4}
+\input{chapters/ch5}
+\input{chapters/ch6}
+\input{chapters/ch7}
+\input{chapters/ch8}
+
+\clearpage\thispagestyle{empty}\vspace*{6cm}
+\begin{center}{\bfseries\fontsize{20}{24}\selectfont REFERENCES}\end{center}\clearpage
+\addcontentsline{toc}{chapter}{References}
+\begingroup\setstretch{1.15}
+\bibliographystyle{IEEEtran}
+\bibliography{../paper/refs}
+\endgroup
+
+\input{chapters/appendices}
+\end{document}

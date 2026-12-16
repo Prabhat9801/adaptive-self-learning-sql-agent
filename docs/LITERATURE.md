@@ -29,15 +29,14 @@ Status legend: **V** = read in the source (abstract/HTML, at least partly); **S*
 | Reflexion (Shinn et al., arXiv 2303.11366) | agent memory of reflections | ? |
 | FrugalGPT (Chen et al., arXiv 2305.05176) | cost reduction by routing | ? |
 
-## To verify before submission (checklist)
+## Verification status (checked 2026-12-16 against arXiv / ACL Anthology pages)
 
-1. **AgentSM**: the abstract claims -25% token usage and -35% trajectory length, the introduction (contribution 4) swaps these (25% shorter trajectories, 35% better accuracy), and Table 2 (as read) shows *higher* input tokens (300K vs 200K) than SpiderAgent/CodingAgent baselines. Re-read Table 2 and the ablation (Table 3 in the summary: 52.0% EX on a 75-question sample) in the PDF before quoting any efficiency claim. Do not cite its 25%/35% figures without resolving this.
-2. **MEM-SQL**: confirm the limitations (static memory, no schema drift, add/update/retire untested) in the full text; confirm backbone and benchmark numbers (model names in the paper were reported by the summary as e.g. "Gemini4-Argon", "GPT6-Luna" and could not be checked). Confirm the full author list (Wang, Pei, Hou, Liu, Chen, Li, Luo, Du per the page read).
-3. **Singh 2601.11687**: the reference list obtained was a summary and contained suspicious placeholder-looking arXiv IDs; do not copy its references. Confirm the 23.1% / 44.2% / 67.3% cache-return / guided / total split (summary-sourced).
-4. **MERIT 2606.00547**: author list, final title, and whether "MERIT" is the method name; abstract not read in full.
-5. **Agentic Plan Caching 2506.14852**: author list; reconcile 46.62% (arXiv v1) vs 50.31% cost reduction (OpenReview).
-6. **MeanCache 2403.02694**: author list (one source said "Zhu et al.", background knowledge says Gill et al.) and venue; the arXiv title also changed between versions ("Privacy-Aware Semantic Cache for LLMs").
-7. **GPTCache**: page numbers and the arXiv identifier (a summary suggested 2311.18654 but this was not confirmed).
-8. **Spider 2.0**: author list and venue (ICLR 2025?).
-9. **BIRD, DIN-SQL, DAIL-SQL, CHESS, Reflexion, FrugalGPT, survey 2406.08426**: confirm author lists/venues in `paper/refs.bib` (entries use `others` where unsure).
-10. Re-run a literature search just before submission: this area moves quickly (several of the closest papers appeared within the last 12 months).
+**Confirmed**
+- **MEM-SQL**: full author list (8 authors); conclusion states it is "evaluated with static memory", that "how adding, updating and retiring memory affects performance in dynamic settings remains open", and that "HARE does not model schema drift". Headline numbers confirmed (EX 37.1 -> 50.0, -76.6% input tokens, -68.8% latency). This directly supports our novelty claim.
+- **AgentSM**: abstract says -25% tokens / -35% trajectory length; the intro swaps them; Table 2 shows *higher* input tokens than two baselines. No schema-change discussion. **Do not quote its efficiency numbers without this caveat.**
+- **Singh 2601.11687**: NL->Python (not SQL), cs.SE; abstract: 67% cache utilisation, 40-60% token reduction, 94.3% accuracy.
+- **MeanCache**: Gill et al., IPDPS 2025 (earlier title "Privacy-Aware Semantic Cache for LLMs"). **Agentic Plan Caching**: Zhang et al., NeurIPS 2025 (v1: 46.62%, v2: 50.31% cost, 27.28% latency). **GPTCache**: NLP-OSS 2023, pp. 212-218. **Spider 2.0**: ICLR 2025 Oral. **Survey 2406.08426**: IEEE TKDE 2025. **MERIT**: authors confirmed (Wang, Kuang, Yu, Yao, He), no invalidation discussion found.
+
+**Still unconfirmed (marked `verify` in refs.bib)**: DAIL-SQL venue (VLDB 2024?), Reflexion venue (NeurIPS 2023?), FrugalGPT venue (TMLR?), CHESS (arXiv only), GPTCache arXiv id, MERIT venue.
+
+**Always**: re-run a literature search just before submission; this area moves fast.

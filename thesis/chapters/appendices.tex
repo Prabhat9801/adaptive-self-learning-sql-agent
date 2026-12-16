@@ -1,0 +1,103 @@
+\clearpage\thispagestyle{empty}\vspace*{6cm}\begin{center}{\bfseries\fontsize{20}{24}\selectfont APPENDICES}\end{center}\clearpage
+\chapter*{Appendices}\addcontentsline{toc}{chapter}{Appendices}
+
+\section*{Appendix A: Reproducing the Results}
+Commands (PowerShell, from the project root):
+\begin{lstlisting}[language={},numbers=none]
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe experiments\tune.py
+.\.venv\Scripts\python.exe experiments\run_experiments.py --help
+.\.venv\Scripts\python.exe experiments\make_figures.py
+.\.venv\Scripts\python.exe experiments\make_tables.py
+cd paper; pdflatex main; bibtex main; pdflatex main; pdflatex main
+\end{lstlisting}
+Test seeds are 0--9 and validation seeds 100--102. The real-LLM run (script \texttt{run\_real\_llm} in \texttt{experiments/}) reads the key only from an environment variable, refuses a cap above \$2 and writes its spend ledger to \texttt{results/real/}.
+
+\section*{Appendix B: Project Directory and Data Inventory}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright}p{4cm}X}
+\toprule Path & Content\\\midrule
+src/driftmem/ & Package: vocabulary, DB simulator, workload, NLP, LLM backends, memory, agent, systems, runner\\
+tests/ & Unit and integration tests (11 tests)\\
+experiments/ & Experiment, tuning, figure and table scripts\\
+results/ & hparams.json, tuning.json, summaries, stats.json, figures, real-LLM logs\\
+paper/ & IEEE-format paper (LaTeX), refs.bib, figures, tables\\
+docs/ & Original idea, research plan, literature notes, next steps\\
+thesis/ & This report\\\bottomrule
+\end{tabularx}
+
+\medskip DriftBench database: customers (300 rows), products (80), orders (4000), employees (120). Workload: 76 query skeletons, 4 paraphrases each, Zipf(1.0) popularity. Drift events: add column, data growth (benign); rename column, rename table (loud); unit change, value recode (silent).
+
+\section*{Appendix C: Hyperparameters}
+\begin{tabular}{ll}\toprule Parameter & Value\\\midrule
+Confidence thresholds $\theta_{hi}$, $\theta_{lo}$ & 0.70, 0.55 (tuned on seeds 100--102)\\
+Poll interval $P$ & 10 queries\\
+Beta prior $(a_0,b_0)$ & (2, 1)\\
+Decay half-life $H$ & 400 queries\\
+Feedback rate & 0.2\\
+Memory capacity & 50 entries (score-based eviction)\\
+Encoder noise $\sigma$ & 0.30\\
+Simulated LLM error rate & 0.05\\
+Raw cache threshold (GPTCache-style) & 0.85\\
+Real LLM & Claude Haiku 5.5, 3 seeds $\times$ 250 queries, cap \$2\\\bottomrule
+\end{tabular}
+
+\section*{Appendix D: Selected Source Code}
+Entry and confidence (\texttt{src/driftmem/memory.py}):
+\begin{lstlisting}[language=Python]
+@dataclass
+class Entry:
+    id: int
+    intent: str
+    slot_kinds: tuple
+    signature: tuple
+    sql: str
+    slots: list
+    vec: np.ndarray
+    deps: frozenset
+    s: float = 1.0      # (decayed) success evidence
+    f: float = 0.0      # (decayed) failure evidence
+    stale: bool = False
+
+    def decay_to(self, t, half_life):
+        if half_life and t > self.last_t:
+            k = 0.5 ** ((t - self.last_t) / half_life)
+            self.s *= k
+            self.f *= k
+
+    def posterior(self, a0, b0):
+        return (self.s + a0) / (self.s + self.f + a0 + b0)
+\end{lstlisting}
+Dependency-based invalidation (\texttt{memory.py}):
+\begin{lstlisting}[language=Python]
+    def invalidate(self, changed: set) -> int:
+        n = 0
+        for e in self.entries:
+            if not e.stale and e.deps & changed:
+                e.stale = True
+                n += 1
+        self.log["invalidated"] += n
+        return n
+\end{lstlisting}
+Schema polling and tier selection (\texttt{src/driftmem/agent.py}):
+\begin{lstlisting}[language=Python]
+    def _poll(self, t, db):
+        c = self.cfg
+        if c.monitor == "none" or t % c.poll:
+            return
+        fp = db.fingerprints()
+        self.monitor_passes += 1
+        if self.prev_fp is not None:
+            if c.monitor == "flush":
+                if fp != self.prev_fp:
+                    self.inv_log.append((t, self.mem.flush()))
+            else:
+                changed = {k for k, v in self.prev_fp.items() if fp.get(k) != v}
+                if changed:
+                    self.inv_log.append((t, self.mem.invalidate(changed)))
+        self.prev_fp = fp
+    ...
+    conf = sim * cand.posterior(c.prior_a, c.prior_b)
+    tier = "direct" if conf >= c.theta_hi else ("validate" if conf >= c.theta_lo else None)
+\end{lstlisting}

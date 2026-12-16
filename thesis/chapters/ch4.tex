@@ -1,0 +1,166 @@
+\ChapterOpen{4}{Methodology}{Methodology}
+
+\section{Project Overview}
+The project builds and evaluates a memory layer that sits between a user's natural-language question and an LLM-based SQL generator. A conventional text-to-SQL agent calls the LLM for every question, which consumes tokens and adds seconds of latency per query. Caching earlier answers reduces both, but a cache that is blind to database change is dangerous: after a column is renamed, or a value is recoded, previously correct SQL either fails loudly or, worse, returns a wrong answer silently. The proposed system, called \emph{driftmem}, therefore treats memory as something that must evolve: it learns from successes, failures and user feedback, and it invalidates only those memory entries whose underlying schema elements have actually changed.
+
+Figure~\ref{fig:arch} shows the overall architecture and Figure~\ref{fig:flow} the per-query decision flow. A question is parsed into typed slots, an operation intent and a structural fingerprint. The memory is searched for a non-stale template with the same slot kinds and fingerprint. A confidence score decides between three tiers: direct reuse, reuse with quick validation, or a full LLM call. The result is executed, the response is produced, and the memory is updated. In parallel, a schema monitor fingerprints every column of the live catalogue at a fixed interval and marks affected entries stale.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/arch.pdf}
+\caption{Architecture of the drift-aware adaptive SQL agent.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/decision_flow.pdf}
+\caption{Per-query decision flow: parsing, template lookup, three-tier decision, learning update and schema polling.}
+\label{fig:flow}
+\end{figure}
+
+The research question is: \emph{can a memory that detects schema and data drift at column granularity and adapts its confidence from feedback reduce LLM token consumption and latency without increasing wrong answers, compared with static memory and with flush-everything invalidation?} The study is organised as a controlled experiment on a purpose-built benchmark (DriftBench) with a simulated LLM for the main comparison, followed by a small validation with a real LLM.
+
+\section{Research Design or Approach}
+The design is experimental and comparative. Every system under test is a configuration of the same agent class, so differences in results are caused only by the memory policy and not by unrelated implementation differences. The components of the proposed policy are described below.
+
+\subsection{Question parsing and structural fingerprint}
+Literals in the question are replaced by typed slots: a categorical value becomes a categorical slot tied to a column, and a number becomes a numeric slot. The parser also assigns an intent (count, sum, average, maximum, minimum, top-$n$, group-count, join-aggregate) and a structural fingerprint that is built from the intent, the schema-grounded terms of the question and, for aggregation, the aggregate concept. The fingerprint is a gate: a stored template can be considered only if its fingerprint equals that of the new question. This prevents near-miss reuse, such as answering a ``total'' question with an ``average'' template. A bag of canonical concept tokens (unigrams and bigrams, synonyms mapped to concepts) is hashed into a unit vector, and the similarity between two questions is the cosine of their vectors. In the experiments this lexicon-based encoder, with seeded noise of standard deviation $\sigma=0.30$, is a stand-in for a neural sentence encoder.
+
+\subsection{SQL templatisation with typed slots}
+When the LLM generates SQL for a question, the string and numeric literals in the SQL are aligned in order with the slots of the question and replaced by placeholders, producing a parameterised template. A \emph{round-trip check} re-instantiates the template with the original values and requires the original SQL to be reproduced exactly; entries failing this check are not stored. A categorical slot whose physical literal equals the question value is an \emph{identity} slot and generalises to unseen values. If the stored literal differs (for example the question says \texttt{West} but the database stores \texttt{'W'} after a recode), the slot is non-identity and keeps a per-value binding; instantiating it for an unseen value fails and falls back to the LLM. Each entry also records its dependency set $\mathcal{D}(e)$, the physical (table, column) pairs referenced by its SQL, found by matching identifiers against the live catalogue.
+
+\subsection{Confidence, decay and feedback}
+Each entry keeps decayed success and failure evidence $(s,f)$, and its reliability is the posterior mean of a Beta distribution:
+\begin{equation}
+p_e=\frac{s+a_0}{s+f+a_0+b_0},\qquad (a_0,b_0)=(2,1).
+\label{eq:pe}
+\end{equation}
+A successful reuse adds one unit to $s$; an execution error on reuse and a negative user rating add a penalty of 2 to $f$; a positive rating adds to $s$; a quick-validation rejection adds a smaller penalty. Evidence decays exponentially with a half-life $H=400$ queries:
+\begin{equation}
+(s,f)\leftarrow 2^{-\Delta t/H}\,(s,f),
+\label{eq:decay}
+\end{equation}
+where $\Delta t$ is the number of queries since the entry was last used, so unused knowledge gradually loses earned trust. When the memory exceeds its capacity (50 entries) the entry with the lowest value, a score combining reliability, recency and use count, is evicted.
+
+\subsection{Three-tier adaptive decision}
+Among non-stale entries with the same slot kinds and fingerprint, the best match has similarity $\mathrm{sim}$, and the decision score is
+\begin{equation}
+C=\mathrm{sim}\cdot p_e .
+\label{eq:conf}
+\end{equation}
+The tier is then chosen with two thresholds, $\theta_\mathrm{hi}=0.70$ and $\theta_\mathrm{lo}=0.55$:
+\begin{equation}
+\text{tier}=\begin{cases}
+\textbf{direct} & C\ge\theta_\mathrm{hi},\\
+\textbf{validate} & \theta_\mathrm{lo}\le C<\theta_\mathrm{hi},\\
+\textbf{LLM} & C<\theta_\mathrm{lo}\ \text{or no usable entry.}
+\end{cases}
+\label{eq:tier}
+\end{equation}
+\emph{Direct} executes the instantiated SQL as it is. \emph{Validate} first runs \texttt{EXPLAIN QUERY PLAN}, which catches missing tables or columns without executing, and then executes; if earlier results of the entry were non-empty but the new result is empty, NULL or zero, the reuse is rejected as suspicious and the LLM is called. Any execution error on a reused query also falls back to the LLM. The thresholds were chosen on validation seeds that are disjoint from the test seeds.
+
+\subsection{Column-level fingerprints and fine-grained invalidation}
+Every $P=10$ queries the monitor computes a fingerprint $\phi(T,c)$ for each column of each table of the live catalogue:
+\begin{itemize}[noitemsep]
+  \item for a numeric non-key column: the declared type and a magnitude bucket $\lfloor 2\log_{10}(\overline{|x|}+\epsilon)\rfloor$, so that a $\times100$ unit change moves the bucket while ordinary data growth does not;
+  \item for a low-cardinality text column (at most 12 distinct values): a hash of the sorted set of values, so that recoding changes it;
+  \item for other columns: the declared type only; each table also has an existence key $(T,*)$.
+\end{itemize}
+Let $\Delta_k$ be the set of keys whose fingerprint changed or disappeared since the previous poll. An entry $e$ becomes stale if and only if
+\begin{equation}
+\mathcal{D}(e)\cap\Delta_k\neq\emptyset .
+\label{eq:invalidate}
+\end{equation}
+Renames make the old key disappear; newly added columns do not invalidate anything. A stale entry is never reused; when the LLM next answers a matching question the entry is replaced in place. The FullFlush baseline instead clears the entire memory on any change.
+
+\subsection{Response router}
+For simple results (count, sum, average, maximum, minimum, top-$n$) the final answer text is produced by a fixed template without an LLM call. Group-by and join-aggregate results are verbalised by the LLM. This component saves tokens independently of memory safety and is therefore evaluated separately (variant Ours+RT).
+
+\section{Data Collection Methods}
+No external dataset or human subject data are used. Data are generated by software, which makes drift events controllable and exactly repeatable.
+
+\subsection{DriftBench database and workload}
+DriftBench is a synthetic enterprise SQLite database with four tables: \texttt{customers} (300 rows), \texttt{products} (80), \texttt{orders} (4000) and \texttt{employees} (120), generated from a seed. There are 76 question \emph{skeletons} over eight intents. A query instantiates a skeleton with a fresh literal and one of 3--4 paraphrase templates, and aggregate words are varied by synonym. Skeleton popularity follows a Zipf law with exponent 1.0, so frequent and rare questions are mixed and structural repeats are common while exact textual repeats are uncommon. Each workload has 2000 queries. The gold SQL for each query is regenerated against the \emph{current} physical schema and executed; an answer is correct if its result equals the gold result.
+
+\subsection{Drift events}
+Six events are applied at fixed fractions of the stream (Table~\ref{tab:drift}). Each is shifted by a few queries (offsets 3, 7, 13, 4, 11 and 17) so that events do not coincide with multiples of the polling interval; otherwise detection delay would never be measured.
+
+\begin{table}[htbp]
+\centering
+\caption{Drift events in DriftBench.}
+\label{tab:drift}
+\small
+\begin{tabular}{llll}
+\toprule
+Position & Event & Kind & Effect on stale SQL\\
+\midrule
+15\% & add column to \texttt{orders} & benign & none\\
+25\% & \texttt{orders.amount} $\times100$ & silent & wrong values, no error\\
+40\% & rename \texttt{employees.salary} & loud & execution error\\
+55\% & recode \texttt{customers.region} to codes & silent & empty or wrong result\\
+65\% & insert 1500 more orders & benign & none\\
+80\% & rename table \texttt{products} & loud & execution error\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Simulated LLM}
+The main experiments use a simulated LLM, a noisy oracle. It builds the SQL for the hidden benchmark specification against the \emph{current} schema, as a competent model given an up-to-date schema prompt would, and with probability $p_\mathrm{err}=0.05$ per generation injects a plausible error (swapped aggregate, dropped filter, wrong metric or flipped comparison). The error draw depends on the query index and not on the system, so the same question receives the same mistake in every system that calls the LLM. Tokens are counted from the real prompt and response strings with an approximate tokeniser (1.3 tokens per lexical unit); latency and cost are modelled with illustrative constants, so relative comparisons rather than absolute values are the object of study.
+
+\subsection{Real-LLM validation run}
+A small validation uses a real model (Claude Haiku 5.5 through the Anthropic Messages API) on 3 seeds of 250 queries each, for four systems. Only SQL generation is sent to the model, and responses are cached so that identical prompts are not paid for twice. Token counts and latency in this run are measured from the API responses. The run was held under a hard spend cap of 2 US dollars.
+
+\subsection{Compared systems}
+Table~\ref{tab:systems} lists the systems. All memory systems have capacity 50.
+
+\begin{table}[htbp]
+\centering
+\caption{Systems compared.}
+\label{tab:systems}
+\small
+\begin{tabular}{p{3.6cm}p{9.2cm}}
+\toprule
+System & Description\\
+\midrule
+NoMemory & LLM called for every question.\\
+GPTCache-style & Cache keyed by a character-trigram embedding of the raw question; reuse at cosine similarity $\ge 0.85$.\\
+StaticTemplate & Our simplified re-implementation of typed-slot template reuse with fingerprint gate; no invalidation or feedback (not the MEM-SQL system).\\
+StaticTemplate+FB & As above, but entries are evicted on negative user feedback.\\
+FullFlush & StaticTemplate plus fingerprint monitor that clears the whole memory on any change.\\
+Ours / Ours+RT & Fine-grained invalidation, confidence with decay and feedback, three tiers; +RT adds response templates.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Analysis Techniques}
+\subsection{Metrics}
+The following are measured: (i) execution accuracy (EX), the fraction of questions whose result equals the gold result; (ii) the \emph{wrong-reuse rate}, the fraction of reused answers that are wrong; (iii) tokens per query (SQL generation plus response) and LLM calls per query; (iv) hit rate and tier shares; (v) latency and cost per query; (vi) accuracy and wrong reuse in the 50 queries after each harmful drift event; and (vii) invalidations, including those triggered in polling windows that contained only benign events.
+
+\subsection{Statistics}
+Test seeds 0--9 are used for the main comparison and ablations, and seeds 0--4 for sweeps; every (system, seed) pair shares the same workload, data, drift and LLM-error draws. Results are reported as the mean with a 95\% confidence interval based on the Student $t$ critical value. Differences between systems are assessed with a paired bootstrap over seeds (10{,}000 resamples). With only three seeds in the real-LLM run the confidence intervals are wide and are interpreted accordingly.
+
+\subsection{Hyper-parameter tuning protocol}
+The thresholds and polling interval were selected on validation seeds 100--102, never on test seeds. The grid $\theta_\mathrm{hi}\in\{0.7,0.8,0.9\}$, $\theta_\mathrm{lo}\in\{0.45,0.55,0.65\}$, $P\in\{5,10,25\}$ was evaluated; among configurations whose mean accuracy was within 0.5 percentage points of the best, the one with the fewest tokens per query was chosen. The selected values are $\theta_\mathrm{hi}=0.70$, $\theta_\mathrm{lo}=0.55$, $P=10$.
+
+\subsection{Experiments}
+The experiment set comprises a main comparison, ablations of each component, a polling-interval sweep, similarity-threshold sweeps of the cache baselines, a per-drift-type analysis, a no-drift control (what the safety machinery costs when nothing changes), sensitivity to encoder noise and to LLM error rate, and the real-LLM validation. Results are presented in Chapter~6.
+
+\section{Ethical Considerations}
+\begin{itemize}[noitemsep]
+  \item \textbf{No personal data.} The database is entirely synthetic; no real customer, employee or organisational records are used.
+  \item \textbf{Secrets handling.} API credentials are read only from an environment variable, never written to source files, logs or result files, and never committed to the repository.
+  \item \textbf{Spend control.} The real-LLM script enforces a hard cap of 2 US dollars, refuses larger caps, and records a spend ledger.
+  \item \textbf{Honest reporting.} The main experiments use a simulated LLM; this is stated wherever results are quoted. The StaticTemplate baseline is our own simplified re-implementation and is not presented as the published MEM-SQL system. The small real-LLM run is described as a validation, not as a benchmark result.
+  \item \textbf{Attribution.} Related work and ideas of other researchers are cited in the references.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}[noitemsep]
+  \item The LLM is simulated in the ten-seed experiments. Because its errors are independent across queries, a memory system can appear slightly more accurate than calling the LLM every time; this is an artefact of the simulator and not a real effect.
+  \item The parser and encoder are lexicon-based stand-ins for a neural language-understanding stack; sensitivity to encoder noise is reported, and larger noise degrades the proposed system.
+  \item The benchmark is synthetic, with one database and six drift events; the results have not been verified on public benchmarks such as Spider or BIRD with real schema changes.
+  \item Fingerprints detect changes in type, magnitude and small value sets; drift that preserves these (for example a subtle semantic change within the same numeric range) is not detected.
+  \item The real-LLM validation uses three seeds of 250 queries and one model, so its confidence intervals are wide.
+  \item Latency and cost in the simulation use illustrative constants.
+\end{itemize}
