@@ -20,9 +20,11 @@ class SchemaState:
     recode: dict = field(default_factory=dict)    # (lt, lc) -> {logical value: physical value}
 
     def table(self, lt):
+        """Physical name of the logical table ``t`` under the current drift state."""
         return self.tables.get(lt, lt)
 
     def col(self, lt, lc):
+        """Physical name of the logical column ``c`` of table ``t`` under the current drift state."""
         return self.columns.get((lt, lc), lc)
 
     def expr(self, lt, lc):
@@ -32,6 +34,7 @@ class SchemaState:
         return pc if s == 1.0 else f"{pc}/{s}"
 
     def literal(self, lt, lc, value):
+        """Map a logical categorical value to the literal stored in the database after any value recode."""
         return self.recode.get((lt, lc), {}).get(value, value)
 
 
@@ -44,6 +47,7 @@ DDL = {
 
 
 class DriftDB:
+    """SQLite database with injectable schema/data drift (renames, unit change, value recode, new column, growth)."""
     def __init__(self, seed: int, n_orders: int = 4000):
         self.seed = seed
         self.rng = random.Random(seed)
@@ -98,6 +102,7 @@ class DriftDB:
 
     # ------------------------------------------------------------- execution
     def run(self, sql: str, limit: int = 200):
+        """Execute ``sql``; returns ``(True, rows)`` or ``(False, error message)``."""
         try:
             cur = self.conn.execute(sql)
             return True, cur.fetchmany(limit)
@@ -105,6 +110,7 @@ class DriftDB:
             return False, str(e)
 
     def explain(self, sql: str) -> bool:
+        """True if ``sql`` compiles against the current schema (EXPLAIN QUERY PLAN succeeds)."""
         try:
             self.conn.execute("EXPLAIN QUERY PLAN " + sql).fetchall()
             return True
@@ -113,18 +119,21 @@ class DriftDB:
 
     # ----------------------------------------------------------------- drift
     def rename_column(self, lt, lc, new):
+        """Rename a column (loud drift: old SQL fails)."""
         pt, pc = self.state.table(lt), self.state.col(lt, lc)
         self.conn.execute(f"ALTER TABLE {pt} RENAME COLUMN {pc} TO {new}")
         self.state.columns[(lt, lc)] = new
         self.events.append(("rename_column", {"table": lt, "col": lc, "new": new}))
 
     def rename_table(self, lt, new):
+        """Rename a table (loud drift: old SQL fails)."""
         pt = self.state.table(lt)
         self.conn.execute(f"ALTER TABLE {pt} RENAME TO {new}")
         self.state.tables[lt] = new
         self.events.append(("rename_table", {"table": lt, "new": new}))
 
     def unit_change(self, lt, lc, factor=100.0):
+        """Rescale a numeric column (silent drift: old SQL still runs but returns different values)."""
         pt, pc = self.state.table(lt), self.state.col(lt, lc)
         self.conn.execute(f"UPDATE {pt} SET {pc} = {pc} * {factor}")
         self.conn.commit()
@@ -132,6 +141,7 @@ class DriftDB:
         self.events.append(("unit_change", {"table": lt, "col": lc}))
 
     def value_recode(self, lt, lc, mapping):
+        """Recode a categorical column to one-letter codes (silent drift: filters match no rows)."""
         pt, pc = self.state.table(lt), self.state.col(lt, lc)
         case = " ".join(f"WHEN '{k}' THEN '{v}'" for k, v in mapping.items())
         self.conn.execute(f"UPDATE {pt} SET {pc} = CASE {pc} {case} ELSE {pc} END")
@@ -140,15 +150,18 @@ class DriftDB:
         self.events.append(("value_recode", {"table": lt, "col": lc}))
 
     def add_column(self, lt, name):
+        """Add a new column (benign drift)."""
         pt = self.state.table(lt)
         self.conn.execute(f"ALTER TABLE {pt} ADD COLUMN {name} TEXT")
         self.events.append(("add_column", {"table": lt, "col": name}))
 
     def data_growth(self, n):
+        """Insert more rows (benign drift: data grows, schema unchanged)."""
         self._add_orders(n)
         self.events.append(("data_growth", {"n": n}))
 
     def apply(self, name, kwargs):
+        """Apply one drift event object to the database."""
         getattr(self, name)(**kwargs)
 
     # ------------------------------------------------------------- catalogue

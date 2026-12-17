@@ -18,6 +18,7 @@ from .workload import SIMPLE_INTENTS
 
 @dataclass
 class AgentConfig:
+    """Hyper-parameters that define one system (cache type, monitor, thresholds, feedback, capacity...)."""
     name: str = "agent"
     cache: str = "none"              # none | raw | template
     raw_threshold: float = 0.85      # raw: embedding-similarity threshold
@@ -46,6 +47,7 @@ class AgentConfig:
 
 @dataclass
 class Record:
+    """Per-query outcome record: execution path, correctness, tokens, latency and reuse flags."""
     t: int
     intent: str
     path: str = "llm"                # llm | direct | validate | static
@@ -67,6 +69,7 @@ class Record:
 
 
 class Agent:
+    """Query-answering agent: parses a question, consults the memory, calls the LLM when needed and learns from the outcome."""
     def __init__(self, cfg: AgentConfig, parse_fn=None):
         self.cfg = cfg
         self.parse = parse_fn or nlp.parse   # pluggable question parser (default: DriftBench grammar)
@@ -156,6 +159,7 @@ class Agent:
 
     # -------------------------------------------------------------------- step
     def step(self, t, q, db, llm):
+        """Answer one query at time ``t``; returns ``(record, rows)`` and updates memory and statistics."""
         c = self.cfg
         rec = Record(t=t, intent=q.skel.intent)
         t0 = time.perf_counter()

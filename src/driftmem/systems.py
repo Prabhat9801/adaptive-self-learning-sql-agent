@@ -11,12 +11,14 @@ HPARAMS_PATH = Path(__file__).resolve().parents[2] / "results" / "hparams.json"
 
 
 def load_hparams() -> dict:
+    """Load tuned hyper-parameters from results/hparams.json (defaults if missing)."""
     if HPARAMS_PATH.exists():
         return json.loads(HPARAMS_PATH.read_text())
     return {}
 
 
 def ours(**over) -> AgentConfig:
+    """Configuration of the proposed system, with optional overrides."""
     base = AgentConfig(
         name="Ours", cache="template", fingerprint_gate=True, use_confidence=True, validate_tier=True,
         monitor="fine", decay=True, feedback="confidence", resp_templates=False, eviction="score",
@@ -26,6 +28,7 @@ def ours(**over) -> AgentConfig:
 
 
 def main_systems() -> dict:
+    """The seven systems compared in the main experiment."""
     static = AgentConfig(name="StaticTemplate", cache="template", fingerprint_gate=True)
     return {
         "NoMemory": AgentConfig(name="NoMemory", cache="none"),
@@ -39,6 +42,7 @@ def main_systems() -> dict:
 
 
 def ablations() -> dict:
+    """The proposed system and its single-component ablations."""
     o = ours()
     return {
         "Ours (core)": o,

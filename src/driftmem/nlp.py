@@ -20,6 +20,7 @@ DIM = 512
 
 @dataclass
 class Parsed:
+    """Parsed question: slotted text, slot values, intent, concept tokens and structural signature."""
     raw: str
     slotted: str
     slots: list          # [(kind, value)], kind = 'cat:<col>' | 'num'
@@ -29,6 +30,7 @@ class Parsed:
 
 
 def parse(text: str) -> Parsed:
+    """Parse a DriftBench question into slots, intent, concepts and structural signature."""
     slots, out = [], []
     for tok in TOKEN_RE.findall(text):
         low = tok.lower()
@@ -48,6 +50,7 @@ def parse(text: str) -> Parsed:
 
 
 def classify_intent(s: str) -> str:
+    """Classify the question into an intent (count, sum, avg, topn, ...) from its wording."""
     w = set(s.split())
     if re.search(r"\b(top|list the|which) <num>", s):
         return "topn"
@@ -75,6 +78,7 @@ def signature_of(words, intent):
 
 
 def concept_tokens(words, intent):
+    """Concept tokens (unigrams and bigrams) of a slotted question."""
     toks = []
     for x in words:
         if x in STOP:
@@ -100,6 +104,7 @@ class ConceptEncoder:
         self.sigma = sigma
 
     def encode(self, p: Parsed) -> np.ndarray:
+        """Embed concept tokens as a seeded-noise hashed bag vector."""
         v = np.zeros(DIM)
         toks = p.concepts
         for t in toks:
@@ -117,6 +122,7 @@ class RawEncoder:
     """Character-trigram hashed encoder over the raw question (literals included)."""
 
     def encode_text(self, text: str) -> np.ndarray:
+        """Embed raw text as hashed character trigrams (GPTCache-style baseline)."""
         s = " " + text.lower() + " "
         v = np.zeros(DIM)
         for i in range(len(s) - 2):

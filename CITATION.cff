@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite it as below."
+title: "Adaptive Self-Learning SQL Agent: Reducing Token Consumption and Latency through Drift-Aware Continuous Learning"
+type: software
+authors:
+  - family-names: "Patra"
+    given-names: "J. P."
+    affiliation: "Department of Computer Science & Engineering, Chhattisgarh Swami Vivekanand Technical University, Bhilai, India"
+  - family-names: "Singh"
+    given-names: "Prabhat Kumar"
+    affiliation: "Department of Computer Science & Engineering, Chhattisgarh Swami Vivekanand Technical University, Bhilai, India"
+  - family-names: "Netam"
+    given-names: "Vidhirani"
+    affiliation: "Department of Computer Science & Engineering, Chhattisgarh Swami Vivekanand Technical University, Bhilai, India"
+  - family-names: "Kumar"
+    given-names: "Suman"
+    affiliation: "Department of Computer Science & Engineering, Chhattisgarh Swami Vivekanand Technical University, Bhilai, India"
+repository-code: "https://github.com/Prabhat9801/adaptive-self-learning-sql-agent"
+keywords:
+  - text-to-SQL
+  - LLM agents
+  - semantic caching
+  - schema drift
+  - memory
+abstract: >-
+  A drift-aware memory layer for LLM text-to-SQL agents (typed-slot SQL templates, column-level schema
+  fingerprints, dependency-based invalidation, confidence with decay and feedback) and DriftBench, a
+  workload generator with benign, loud and silent schema/data drift.

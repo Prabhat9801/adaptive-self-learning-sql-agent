@@ -12,6 +12,7 @@ from .workload import make_workload
 
 
 def same_result(a, b) -> bool:
+    """True if two result sets are equal as multisets of rows (float-tolerant)."""
     if not isinstance(a, list) or not isinstance(b, list) or len(a) != len(b):
         return False
     for ra, rb in zip(a, b):
@@ -106,6 +107,7 @@ def _mean(xs):
 
 
 def summarize(rows, events, agent=None, poll=10, window=50):
+    """Aggregate per-query records into the summary metrics (EX, tokens, wrong reuse, latency...)."""
     n = len(rows)
     tok = lambda r: r["sql_in"] + r["sql_out"] + r["resp_in"] + r["resp_out"]
     reused = [r for r in rows if r["reused"]]

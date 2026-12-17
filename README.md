@@ -23,7 +23,12 @@ Minor Project/
 │   ├── original_idea.txt        # the initial idea (as provided)
 │   ├── RESEARCH_PLAN.md         # first literature scan, gap analysis, roadmap
 │   ├── LITERATURE.md            # annotated related work + reference verification status
-│   └── NEXT_STEPS.md            # status and remaining work
+│   ├── NEXT_STEPS.md            # status and remaining work
+│   ├── FINAL_VERDICT.md         # honest final summary: where we are better / not better, issues, limitations
+│   ├── VENUES.md                # where to submit (arXiv, workshops, regional conferences), policy checks
+│   ├── VIVA_QA.md               # 25 viva questions with honest answers + cheat sheet
+│   ├── EXPLAINER_HINGLISH.md    # simple Hinglish explanation of the whole project
+│   └── progress/                # supervisor progress report (progress_report.tex / .pdf)
 ├── src/driftmem/                # the implementation (importable package)
 │   ├── vocab.py                 # synthetic enterprise schema vocabulary
 │   ├── db.py                    # SQLite DB, drift injection, column fingerprints
@@ -42,6 +47,18 @@ Minor Project/
 ├── paper/                       # IEEE-format paper (main.tex, sections/, refs.bib, figures/, tables/)
 └── thesis/                      # CSVTU-format minor project report (main.tex, chapters/, frontmatter/)
 ```
+
+## Experiments at a glance
+
+| ID | What | Database | LLM | Scale |
+|---|---|---|---|---|
+| E1-E7 | Main comparison, ablations, drift types, poll sweep, thresholds, no-drift control, sensitivity | DriftBench (synthetic) | Simulated | 10 seeds x 2000 queries (sweeps: 5 seeds) |
+| E8 | Real-LLM validation | DriftBench | Claude Haiku 5.5 | 4 seeds x 250 queries |
+| E9 | Real databases | 5 Spider dev DBs | Simulated | 5 seeds x 800 queries |
+| E10 | Real databases | 4 BIRD dev DBs | Simulated | 5 seeds x 800 queries |
+| E11 | Real LLM on real databases (corrected run) | 4 Spider dev DBs | Claude Haiku 5.5 | 2 seeds x 60 queries per DB (inconclusive on accuracy) |
+
+**Where we are better and where we are not** is spelled out in [`docs/FINAL_VERDICT.md`](docs/FINAL_VERDICT.md): safer and cheaper than similarity caches, drift-unaware templates and flush-everything memories; **not** better than a feedback-only template memory in tokens, and E11 is small. Venue options: [`docs/VENUES.md`](docs/VENUES.md); viva preparation: [`docs/VIVA_QA.md`](docs/VIVA_QA.md). Total real-LLM spend about $4.64 of a $5 budget. 26 automated tests.
 
 ## Setup
 

@@ -30,12 +30,13 @@ The objectives of the project are:
   \item \textbf{Build DriftBench.} To build a reproducible benchmark generator with benign, loud and silent drift events, repeated paraphrased questions and execution-based correctness.
   \item \textbf{Compare against baselines.} To compare the agent with no-memory, semantic-cache, static-template and flush-on-change baselines in terms of accuracy, tokens, latency and wrong-reuse rate, with paired statistics over several seeds.
   \item \textbf{Evaluate ablations and sensitivity.} To measure the contribution of each component through ablations, polling-interval and threshold sweeps, sensitivity to encoder noise and LLM error rate, and a no-drift control.
-  \item \textbf{Validate on a real LLM.} To check the main findings with real-LLM experiments, on the synthetic benchmark and on real Spider databases, under a fixed total spending limit.
+  \item \textbf{Validate on a real LLM.} To check the main findings with a real LLM on the synthetic benchmark, under a fixed total spending limit.
+  \item \textbf{Evaluate on real databases.} To repeat the drift experiments on real benchmark databases (Spider and BIRD) with a simulated LLM, and on a small scale with a real LLM.
   \item \textbf{Write a research paper.} To document the work as a conference-style paper and this report. The achievement of each objective is reviewed in Table~\ref{tab:objectives}.
 \end{enumerate}
 
 \section{Significance}
-\textbf{Practical significance.} LLM calls dominate the operating cost of natural-language database interfaces. If most repeated questions are answered from memory, the number of tokens and the response time fall considerably. In our simulated study the proposed agent used about 69\% fewer tokens than a no-memory agent; in a small real-model run it used about 68\% fewer tokens and about 83\% less time per query (see Chapter~\ref{ch:result}).
+\textbf{Practical significance.} LLM calls dominate the operating cost of natural-language database interfaces. If most repeated questions are answered from memory, the number of tokens and the response time fall considerably. In our simulated study the proposed agent used about 69\% fewer tokens than a no-memory agent; in a small real-model run it used about 70\% fewer tokens and about 83\% less time per query (see Chapter~\ref{ch:result}).
 
 \textbf{Safety significance.} Cheap but wrong answers are worse than expensive correct ones in a business setting. By making invalidation part of the memory design, the project shows that token savings need not be bought with silent wrong answers.
 

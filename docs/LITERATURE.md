@@ -40,3 +40,26 @@ Status legend: **V** = read in the source (abstract/HTML, at least partly); **S*
 **Still unconfirmed (marked `verify` in refs.bib)**: DAIL-SQL venue (VLDB 2024?), Reflexion venue (NeurIPS 2023?), FrugalGPT venue (TMLR?), CHESS (arXiv only), GPTCache arXiv id, MERIT venue.
 
 **Always**: re-run a literature search just before submission; this area moves fast.
+
+## Re-verification (checked 2026-12-17, web search)
+
+The six items listed above as "still unconfirmed" were re-checked. Results:
+
+| Item | Result | Source |
+|---|---|---|
+| **DAIL-SQL** venue | **Confirmed:** PVLDB 17(5): 1132-1145, 2024, DOI 10.14778/3641204.3641221 (Gao, Wang, Li, Sun, Qian, Ding, Zhou) | [PVLDB page](https://vldb.org/pvldb/volumes/17/paper/Text-to-SQL%20Empowered%20by%20Large%20Language%20Models%3A%20A%20Benchmark%20Evaluation), [PDF](https://www.vldb.org/pvldb/vol17/p1132-gao.pdf) |
+| **Reflexion** venue | **Confirmed:** NeurIPS 2023 (Advances in Neural Information Processing Systems 36, main track). The proceedings page lists authors Shinn, Cassano, Gopinath, Narasimhan, Yao; arXiv (and our bib) also lists Edward Berman. **Open point: check the author list against the proceedings PDF before final bib** | [NeurIPS proceedings](https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract.html) |
+| **FrugalGPT** venue | **Confirmed:** Transactions on Machine Learning Research (TMLR), published 12/2024, OpenReview id cSimKw5p6R | [TMLR PDF](https://lchen001.github.io/papers/2024_FrugalGPT_TMLR.pdf), [mlanthology](https://mlanthology.org/tmlr/2024/chen2024tmlr-frugalgpt) |
+| **CHESS** | **No main-conference venue found.** arXiv 2405.16755 (cs.LG, v3 Nov 2024); an ICML 2025 *workshop* poster (Multi-Agent Systems in the Era of Foundation Models) exists. Note: the arXiv v3 abstract says ~83% fewer LLM calls, the workshop abstract says ~93% fewer calls and 70% lower cost; **do not quote the call-reduction figure** | [arXiv](https://arxiv.org/abs/2405.16755), [ICML 2025 workshop page](https://icml.cc/virtual/2025/49375) |
+| **GPTCache** arXiv id | **No arXiv paper found.** The paper is the ACL Anthology NLP-OSS 2023 entry 2023.nlposs-1.24 (pp. 212-218). The earlier guess "2311.18654" is unsupported; do not use it. (Unrelated: arXiv 2411.05276 "GPT Semantic Cache" is a different paper) | [ACL Anthology](https://aclanthology.org/2023.nlposs-1.24.pdf) |
+| **MERIT** venue | **arXiv-only (preprint).** arXiv 2606.00547, cs.CL, 2 Jun 2026, UIC + Snowflake AI Research; no venue found. **Caution:** a *different* paper also named MERIT exists (ACL Anthology 2026.realm-1.70, training-free dual-polarity memory for text-to-SQL repair); cite by arXiv id to avoid confusion | [arXiv](https://arxiv.org/pdf/2606.00547) |
+
+Status after this check: DAIL-SQL, Reflexion (venue), FrugalGPT confirmed; CHESS and MERIT confirmed as arXiv-only (CHESS workshop version aside); GPTCache has no arXiv id (ACL Anthology only). Not re-checked today: BIRD/Spider/DIN-SQL entries (still "?" in the table above).
+
+### Suggested refs.bib updates (NOT applied; `paper/refs.bib` was not edited)
+- `gao2024dailsql`: change to `@article` in PVLDB: journal `Proceedings of the VLDB Endowment`, volume 17, number 5, pages 1132--1145, year 2024, doi `10.14778/3641204.3641221`; remove the `verify` field.
+- `shinn2023reflexion`: change to `@inproceedings` at NeurIPS 2023 (booktitle `Advances in Neural Information Processing Systems (NeurIPS)`, vol. 36); decide on the author list (with or without Edward Berman) after checking the proceedings PDF; remove `verify`.
+- `chen2023frugalgpt`: change to `@article` in `Transactions on Machine Learning Research`, year 2024 (12/2024); remove `verify`.
+- `talaei2024chess`: keep arXiv; optionally add note "ICML 2025 workshop version"; keep the call-reduction claim out of the text.
+- `bang2023gptcache`: no change (ACL Anthology only; do not add an arXiv id).
+- `merit2026`: keep arXiv; remove `verify` for venue (confirmed preprint-only as of 2026-12-17).

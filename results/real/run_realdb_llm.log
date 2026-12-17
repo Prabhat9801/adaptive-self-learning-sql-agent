@@ -33,56 +33,56 @@ At line:3 char:1
     + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 1348, in do_open
+  File "<local>\lib\urllib\request.py", line 1348, in do_open
     h.request(req.get_method(), req.selector, req.data, headers,
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1276, in request
+  File "<local>\lib\http\client.py", line 1276, in request
     self._send_request(method, url, body, headers, encode_chunked)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1322, in _send_request
+  File "<local>\lib\http\client.py", line 1322, in _send_request
     self.endheaders(body, encode_chunked=encode_chunked)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1271, in endheaders
+  File "<local>\lib\http\client.py", line 1271, in endheaders
     self._send_output(message_body, encode_chunked=encode_chunked)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1031, in _send_output
+  File "<local>\lib\http\client.py", line 1031, in _send_output
     self.send(msg)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 969, in send
+  File "<local>\lib\http\client.py", line 969, in send
     self.connect()
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1441, in connect
+  File "<local>\lib\http\client.py", line 1441, in connect
     super().connect()
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 940, in connect
+  File "<local>\lib\http\client.py", line 940, in connect
     self.sock = self._create_connection(
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\socket.py", line 845, in create_connection
+  File "<local>\lib\socket.py", line 845, in create_connection
     raise err
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\socket.py", line 833, in create_connection
+  File "<local>\lib\socket.py", line 833, in create_connection
     sock.connect(sa)
 ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
 
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "C:\Users\prabh\Desktop\Minor Project\experiments\run_realdb_llm.py", line 259, in <module>
+  File "<local>\experiments\run_realdb_llm.py", line 259, in <module>
     main()
-  File "C:\Users\prabh\Desktop\Minor Project\experiments\run_realdb_llm.py", line 233, in main
+  File "<local>\experiments\run_realdb_llm.py", line 233, in main
     _, summ, extra = run_real_system(systems[name], spec, seed, n, 0.0, fb_rate=0.2,
-  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\realdb.py", line 640, in run_real_system
+  File "<local>\src\driftmem\realdb.py", line 640, in run_real_system
     rec, rows = agent.step(t, q, db, llm)
-  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\agent.py", line 208, in step
+  File "<local>\src\driftmem\agent.py", line 208, in step
     r = llm.generate_sql(q.text, db.schema_doc())
-  File "C:\Users\prabh\Desktop\Minor Project\experiments\run_realdb_llm.py", line 69, in generate_sql
+  File "<local>\experiments\run_realdb_llm.py", line 69, in generate_sql
     return self.backend.generate_sql(question, prompt_doc(self.db))
-  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\llm_real.py", line 120, in generate_sql
+  File "<local>\src\driftmem\llm_real.py", line 120, in generate_sql
     resp = self._transport({"model": self.model, "max_tokens": self.max_tokens,
-  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\llm_real.py", line 103, in _http
+  File "<local>\src\driftmem\llm_real.py", line 103, in _http
     return json.load(urllib.request.urlopen(req, timeout=60))
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 216, in urlopen
+  File "<local>\lib\urllib\request.py", line 216, in urlopen
     return opener.open(url, data, timeout)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 519, in open
+  File "<local>\lib\urllib\request.py", line 519, in open
     response = self._open(req, data)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 536, in _open
+  File "<local>\lib\urllib\request.py", line 536, in _open
     result = self._call_chain(self.handle_open, protocol, protocol +
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 496, in _call_chain
+  File "<local>\lib\urllib\request.py", line 496, in _call_chain
     result = func(*args)
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 1391, in https_open
+  File "<local>\lib\urllib\request.py", line 1391, in https_open
     return self.do_open(http.client.HTTPSConnection, req,
-  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 1351, in do_open
+  File "<local>\lib\urllib\request.py", line 1351, in do_open
     raise URLError(err)
 urllib.error.URLError: <urlopen error [WinError 10053] An established connection was aborted by the software in your 
 host machine>

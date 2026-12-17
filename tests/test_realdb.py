@@ -6,7 +6,7 @@ import pytest
 
 from driftmem.agent import Agent, AgentConfig
 from driftmem.memory import parameterize
-from driftmem.realdb import (Phrasing, RealDB, RealParser, RSkel, Slot, build_skeletons, compose, fill_skeleton,
+from driftmem.realdb import (RealDB, RealParser, RSkel, build_skeletons, compose, fill_skeleton,
                              literal_spans, mutate_sql, norm_sql, rewrite_sql, skeleton_key)
 from driftmem.runner import same_result
 

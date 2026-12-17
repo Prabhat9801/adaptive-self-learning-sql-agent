@@ -155,7 +155,7 @@ Ours / Ours+RT & Fine-grained invalidation, confidence with decay and feedback, 
 The following are measured: (i) execution accuracy (EX), the fraction of questions whose result equals the gold result; (ii) the \emph{wrong-reuse rate}, the fraction of reused answers that are wrong; (iii) tokens per query (SQL generation plus response) and LLM calls per query; (iv) hit rate and tier shares; (v) latency and cost per query; (vi) accuracy and wrong reuse in the 50 queries after each harmful drift event; and (vii) invalidations, including those triggered in polling windows that contained only benign events.
 
 \subsection{Statistics}
-Test seeds 0--9 are used for the main comparison and ablations, and seeds 0--4 for the sweeps, the no-drift control and the sensitivity studies; every (system, seed) pair shares the same workload, data, drift and LLM-error draws. Results are reported as the mean with a 95\% confidence interval based on the Student $t$ critical value. Differences between systems are assessed with a paired bootstrap over seeds (10{,}000 resamples). With only three seeds in the real-LLM run the confidence intervals are wide and are interpreted accordingly.
+Test seeds 0--9 are used for the main comparison and ablations, and seeds 0--4 for the sweeps, the no-drift control and the sensitivity studies; every (system, seed) pair shares the same workload, data, drift and LLM-error draws. Results are reported as the mean with a 95\% confidence interval based on the Student $t$ critical value. Differences between systems are assessed with a paired bootstrap over seeds (10{,}000 resamples). With only four seeds in the real-LLM run on the synthetic benchmark and two seeds in the real-database run (E11) the confidence intervals are wide and are interpreted accordingly.
 
 \subsection{Hyper-parameter tuning protocol}
 The thresholds and polling interval were selected on validation seeds 100--102, never on test seeds. The grid $\theta_\mathrm{hi}\in\{0.7,0.8,0.9\}$, $\theta_\mathrm{lo}\in\{0.45,0.55,0.65\}$, $P\in\{5,10,25\}$ was evaluated; among configurations whose mean accuracy was within 0.5 percentage points of the best, the one with the fewest tokens per query was chosen. The selected values are $\theta_\mathrm{hi}=0.70$, $\theta_\mathrm{lo}=0.55$, $P=10$.
@@ -285,8 +285,9 @@ The project was carried out in phases, from understanding the problem to writing
 4 & Design & Designed typed-slot templates, structural signature gate, fingerprints, confidence and the three-tier decision engine. & [..]\\
 5 & Implementation & Implemented the \texttt{driftmem} Python package, the benchmark generator, baselines and unit tests. & [..]\\
 6 & Evaluation (simulated LLM) & Ran seven experiments (ten seeds for the main comparison and ablations, five for sweeps) with ablations, sensitivity sweeps and a no-drift control. & [..]\\
-7 & Real-LLM validation & Ran a small experiment with a real model under a USD~2 limit. & [..]\\
-8 & Writing & Wrote a conference-style paper, verified references and prepared this report. & [..]\\
+7 & Real-LLM validation & Ran a small experiment with a real model on the synthetic benchmark (4 seeds); the total spending limit was later raised from USD~2 to USD~5. & [..]\\
+8 & Real-database experiments & Ran drift experiments on real Spider (E9) and BIRD (E10) databases with a simulated LLM, and a small real-LLM run on Spider (E11, corrected after a harness fix). & [..]\\
+9 & Writing & Wrote a conference-style paper, verified references and prepared this report. & [..]\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -332,7 +333,8 @@ Phase & Activity & Period\\
 4 & Testing, tuning of thresholds on validation seeds & [dates]\\
 5 & Experiments, statistics, figures and tables & [dates]\\
 6 & Real-LLM validation under spend cap & [dates]\\
-7 & Paper and thesis writing, reference verification & [dates]\\
+7 & Real-database experiments (Spider, BIRD) and corrected real-LLM run & [dates]\\
+8 & Paper and thesis writing, reference verification & [dates]\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -348,13 +350,22 @@ Phase & Activity & Period\\
 \subsection{Achievements and Contributions}
 \begin{itemize}
   \item A working \texttt{driftmem} package with typed-slot templates, column-level fingerprints, dependency-based invalidation, confidence with decay and feedback, and a three-tier decision engine.
-  \item \textbf{DriftBench}, a generator of repeated-query workloads with benign, loud and silent drift on real SQLite databases.
-  \item Seven simulated experiments (ten seeds for the main comparison and ablations, five for the others) and one real-LLM experiment. With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
-  \item A test suite of 23 passing tests, a public GitHub repository and a 10-page IEEE-format conference-style paper.
+  \item \textbf{DriftBench}, a generator of repeated-query workloads with benign, loud and silent drift on a synthetic SQLite database, later extended to real Spider and BIRD databases.
+  \item Seven simulated experiments (ten seeds for the main comparison and ablations, five for the others) and four experiments on real data or a real LLM (E8 real LLM on the synthetic benchmark; E9 Spider and E10 BIRD with a simulated LLM; E11 real LLM on Spider). With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
+  \item A test suite of 26 passing tests, a public GitHub repository and a 12-page IEEE-format conference-style paper.
+\end{itemize}
+
+\subsection{Author Contributions}
+The individual contributions of the team members are to be completed by the team before submission.
+\begin{itemize}
+  \item \textbf{Prabhat Kumar Singh:} [..]
+  \item \textbf{Vidhirani Netam:} [..]
+  \item \textbf{Suman Kumar:} [..]
 \end{itemize}
 
 \subsection{Response to the Guide's Suggestions}
 Table~\ref{tab:phases} and Table~\ref{tab:objectives} describe what was done; this section is reserved for the feedback of our guide, Dr.\ J.\ P.\ Patra. [To be completed by the team: summarise the suggestions received from the project guide during reviews and how each was addressed. No guide feedback has been recorded in the project files, so none is claimed here.]
+
 \section{Challenges Faced and Lessons Learned}
 \subsection{Challenges in the Project Activities}
 \begin{enumerate}
@@ -394,9 +405,10 @@ Table~\ref{tab:phases} and Table~\ref{tab:objectives} describe what was done; th
   \item Reproducibility practices (seeds, a pinned test dependency, scripts for every figure and table) save time when results must be regenerated after a design change.
   \item Reading primary sources before claiming novelty is essential; verifying references uncovered several details that differed from memory.
 \end{itemize}
+
 \section{Ethical Considerations}
 \begin{itemize}[noitemsep]
-  \item \textbf{No personal data.} The database is entirely synthetic; no real customer, employee or organisational records are used.
+  \item \textbf{No personal data.} The DriftBench database is entirely synthetic; Spider and BIRD are public research benchmarks whose databases are used under their licences. No private customer, employee or organisational records are used.
   \item \textbf{Secrets handling.} API credentials are read only from an environment variable, never written to source files, logs or result files, and never committed to the repository.
   \item \textbf{Spend control.} The real-LLM scripts enforce a hard total cap (2 US dollars at first, later 5), refuse larger caps, and record spend ledgers.
   \item \textbf{Honest reporting.} The main experiments use a simulated LLM; this is stated wherever results are quoted. The StaticTemplate baseline is our own simplified re-implementation and is not presented as the published MEM-SQL system. The small real-LLM run is described as a validation, not as a benchmark result.

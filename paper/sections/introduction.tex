@@ -11,9 +11,9 @@ We present an \emph{adaptive self-learning SQL agent}: after every successful ex
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item An adaptive self-learning SQL agent that reduces LLM calls, tokens and latency, together with a formulation of \emph{safe memory reuse under drift} for text-to-SQL agents, separating loud from silent staleness (Sec.~\ref{sec:problem}).
-  \item \sys{}: schema-version-aware evolving memory with fingerprint-based, dependency-level invalidation, confidence with decay and feedback, and a three-tier decision engine (Sec.~\ref{sec:method}).
-  \item \bench{}, a repeated-query benchmark generator with benign, loud and silent drift, executed on real SQLite databases with execution-based correctness (Sec.~\ref{sec:setup}).
-  \item An evaluation against no memory, a GPTCache-style cache, static template memory (with and without feedback) and flush-on-change, including ablations, a poll-interval sweep and a no-drift control (Sec.~\ref{sec:results}).
+  \item A formulation of \emph{safe memory reuse under drift} for text-to-SQL agents, separating loud from silent staleness (Sec.~\ref{sec:problem}).
+  \item \sys{}, an adaptive self-learning memory with fingerprint-based, dependency-level invalidation, confidence with decay and feedback, and a three-tier decision engine (Sec.~\ref{sec:method}).
+  \item \bench{}, a repeated-query benchmark generator with benign, loud and silent drift, executed on SQLite databases with execution-based correctness (Sec.~\ref{sec:setup}).
+  \item An evaluation (E1--E11) against no memory, a GPTCache-style cache, static template memory (with and without feedback) and flush-on-change: ablations, sweeps and a no-drift control on \bench{}, replications on real Spider and BIRD databases, and small real-model validations (Sec.~\ref{sec:results}).
 \end{enumerate}
-We make no claim that template reuse itself is new; our claim concerns \emph{safety} of reuse when the database changes. The main experiments use a simulated LLM, complemented by replications on real Spider and BIRD databases (E9, E10) and small validations with a real model (E8, E11) (Sec.~\ref{sec:results}); Sec.~\ref{sec:discussion} states what this does and does not show.
+We do not claim that template reuse is new, nor that \sys{} saves more tokens than a feedback-only template memory (it does not on real schemas); our claim concerns the \emph{safety} of reuse when the database changes. Most experiments use a simulated LLM and the real-model runs are small; Sec.~\ref{sec:discussion} states what the results do and do not show.
