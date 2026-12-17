@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}\usepackage{mathptmx}
 \usepackage[margin=2cm,top=2.6cm]{geometry}
-\usepackage{booktabs,array,xcolor,graphicx,fancyhdr,enumitem,tabularx,colortbl}
+\usepackage{booktabs,array,xcolor,graphicx,fancyhdr,enumitem,tabularx,colortbl,longtable}
 \usepackage[hidelinks]{hyperref}
 \definecolor{acc}{HTML}{1F4E79}\definecolor{lt}{HTML}{E8F0F8}\definecolor{ok}{HTML}{2E7D32}\definecolor{todo}{HTML}{B26A00}
 \pagestyle{fancy}\fancyhf{}\setlength{\headheight}{34pt}
@@ -118,7 +118,7 @@ FullFlush & 94.9 & 857 & 5.4\\
 
 Same pattern as Spider: similarity-only caching is unsafe (52\% wrong), Ours uses about 17\% fewer tokens than FullFlush; versus StaticTemplate+feedback the accuracy difference is $+$0.41 pp (interval includes 0) and Ours uses about 1.8\% more tokens.
 
-\textbf{(g) Real LLM on real databases (E11, corrected run) -- Claude Haiku 5.5, 4 Spider databases, only 2 seeds $\times$ 60 queries per database}\\[2pt]
+\textbf{(g) Real LLM on real databases (E11, corrected run) -- Claude Haiku 5.5, 4 Spider databases, 2 seeds $\times$ 60 queries per DB}\\[2pt]
 \begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}
 \rowcolor{lt}\textbf{System} & \textbf{EX str.} & \textbf{EX len.} & \textbf{Tokens/q} & \textbf{Wrong reuse (\%) s/l} & \textbf{Latency (s)}\\
 NoMemory & 82.5 & 90.4 & 954 & 0 / 0 & 2.20\\
@@ -135,15 +135,98 @@ FullFlush & 81.9 & 89.6 & 751 & 5.4 / 3.5 & 1.50\\
 {\small Left: accuracy versus tokens (higher and further left is better). Right: ablation of components.}
 \end{center}
 
-\sect{6. Honest limitations}
+\sect{6. Related work: the papers we used and how we compare}
+We read and verified 16 papers (details checked on arXiv / ACL / publisher pages). Our work belongs to the group ``memory and caching for LLM agents''. Important: we have \emph{not} run the original code of MEM-SQL, AgentSM or MeanCache; we compared against our own re-implementations (GPTCache-style cache, StaticTemplate = a simplified MEM-SQL-like template memory).
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\rowcolor{lt}\textbf{Paper} & \textbf{What it does} & \textbf{Gap / limitation (for our topic)} & \textbf{Relation to our work}\\\endhead
+\multicolumn{4}{@{}l}{\textbf{A. Benchmarks (what we test on)}}\\
+Spider\newline Yu et al., EMNLP 2018 & Large cross-domain text-to-SQL benchmark with human-labelled questions and many databases & Databases never change & We use real Spider databases (E9, E11) and add drift on top\\
+BIRD\newline Li et al., NeurIPS 2023 & Large-scale, database-grounded text-to-SQL benchmark with big, noisy real databases & Static databases & We use 4 BIRD dev databases (E10) with injected drift\\
+Spider 2.0\newline Lei et al., ICLR 2025 (oral) & Real enterprise text-to-SQL workflows, multi-step and agentic & Static; motivates agents but not memory upkeep & Motivation: enterprise databases are large and change, agents make many LLM calls\\
+\multicolumn{4}{@{}l}{\textbf{B. Text-to-SQL generators (produce the SQL)}}\\
+DIN-SQL\newline Pourreza \& Rafiei, NeurIPS 2023 & Breaks the task into sub-problems with prompts and self-correction & No memory across questions; every question pays full LLM cost & Complementary: our memory layer can sit in front of such a generator\\
+DAIL-SQL\newline Gao et al., PVLDB 2024 & Systematic study of prompt design and example selection for LLM text-to-SQL & Same: per-question cost, no reuse & Complementary (generator)\\
+CHESS\newline Talaei et al., 2024 (arXiv) & Multi-agent pipeline that retrieves context and selects the schema before generating SQL & No memory across questions; its cost-reduction figure differs between versions, so we do not quote it & Complementary (generator)\\
+Survey\newline Hong et al., IEEE TKDE 2025 & Survey of LLM-based text-to-SQL & Overview paper & Background for our introduction\\
+\multicolumn{4}{@{}l}{\textbf{C. Memory, caching and cost saving (closest to us)}}\\
+GPTCache\newline Bang, NLP-OSS 2023 & Open-source semantic cache: returns a stored LLM answer when the new query embedding is close & Embeddings barely change when a literal, aggregate or column changes, so wrong SQL is returned; no drift handling & \textbf{We are better on safety:} the GPTCache-style baseline gave 29\% (synthetic), 39\% (Spider), 52\% (BIRD) wrong reuse; ours 0.8--2\%\\
+MeanCache\newline Gill et al., IPDPS 2025 & User-side semantic cache that also uses conversation context to cut LLM calls & Same embedding-similarity risk; not SQL- or drift-specific & Same argument as GPTCache; we did not run its code\\
+Agentic Plan Caching\newline Zhang et al., NeurIPS 2025 & Caches reusable plans (templates) of LLM agents; reports 50.3\% lower cost and 27.3\% lower latency (arXiv v1: 46.6\% cost) & Not about SQL or changing databases & Related idea (reuse structure, not text); different domain\\
+AgentSM\newline Biswal et al., 2026 (arXiv) & Semantic memory of reasoning trajectories for text-to-SQL agents (abstract claims 25\% fewer tokens and 35\% shorter trajectories) & No schema-change handling; abstract, introduction and Table 2 disagree on these numbers, so we do not rely on them & Closest in goal; we add drift-safe invalidation. Not directly compared\\
+MEM-SQL\newline Wang et al., 2026 (arXiv) & Memory of verified typed-slot SQL templates; on its HARE benchmark (1,600 requests) reports execution accuracy 37.1\%$\rightarrow$50.0\%, 76.6\% fewer input tokens, 68.8\% lower latency & States it is evaluated with static memory; \emph{HARE does not model schema drift}; updating and retiring memory is left open & \textbf{Our main reference and gap.} We study exactly this open question. We did not run the original code; our StaticTemplate is a simplified re-implementation\\
+Singh\newline 2026 (arXiv) & Semantic cache and intent-based context for natural-language-to-\emph{Python} analytics in industry (67\% cache use, 40--60\% fewer tokens, 94.3\% accuracy) & Python, not SQL; no drift & Similar spirit, different task\\
+MERIT\newline Wang et al., 2026 (arXiv) & Dual-level long-term memory for text-to-SQL agents & No invalidation or drift discussion found & Related memory work; no direct comparison\\
+\multicolumn{4}{@{}l}{\textbf{D. General ideas}}\\
+FrugalGPT\newline Chen, Zaharia \& Zou, TMLR & Cuts cost by routing between cheap and expensive LLMs & Model routing, not memory & Complementary: could be combined with our memory\\
+Reflexion\newline Shinn et al., NeurIPS 2023 & Agents store verbal self-reflections in memory to improve later attempts & General agents; no SQL; no drift & Inspires ``learn from feedback''; we use feedback to adjust confidence\\
+\end{longtable}}
+
+\textbf{Our measured numbers (same metrics, mean over seeds):}\\[2pt]
+{\small
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\rowcolor{lt}\textbf{Comparison (Ours vs.)} & \textbf{Synthetic (E1)} & \textbf{Spider (E9)} & \textbf{BIRD (E10)} & \textbf{Real LLM (E11)}\\
+GPTCache-style: its wrong reuse & 28.7\% & 39.4\% & 52.4\% & --\\
+Ours: wrong reuse & 0.83\% & 2.0\% & 2.0\% & 10.0\%\\
+Drift-unaware StaticTemplate: its accuracy & 82.4\% & 83.7\% & 93.5\% & --\\
+Ours: accuracy & 98.7\% & 97.8\% & 97.1\% & 82.3\%\\
+Tokens saved vs.\ NoMemory & 69\% & 60\% & 52\% & 44\%\\
+Tokens saved vs.\ FullFlush & 15.7\% & 19.3\% & 17.0\% & 29\%\\
+Tokens vs.\ StaticTemplate+FB & $-2.1\%$ & $+2.0\%$ & $+1.8\%$ & $+8\%$\\
+Accuracy gain vs.\ StaticTemplate+FB & $+1.3$ pp & $+2.3$ pp & $+0.4$ pp (n.s.) & $+4.0$ pp (n.s.)\\
+\end{tabularx}}
+\\[2pt]{\footnotesize n.s.\ = not significant. E11 has only 2 seeds; its accuracy difference is within wide confidence intervals. In E11 Ours has \emph{higher} wrong reuse than FullFlush (10.0\% vs 5.4\%).}
+
+\textbf{How we are better (and where we are not):}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
-\item Most experiments use a \emph{simulated} LLM; the real-LLM runs are small (4 seeds on the synthetic benchmark; 2 seeds of 60 queries on real databases) with wide confidence intervals, and the real-LLM run on real databases is inconclusive on accuracy. Total real-LLM spend about \$4.2 of a \$5 limit.
+\item \textbf{Better} than similarity-only caches (GPTCache/MeanCache style) on safety: they return wrong SQL 29--52\% of the time in our tests.
+\item \textbf{Better} than template memories that ignore drift: they lose about 14--18 points of accuracy after schema/data changes. Against ``flush everything'' (FullFlush) we use 16--19\% fewer tokens at equal or better accuracy.
+\item \textbf{New focus:} none of the memory papers above evaluates database drift; MEM-SQL itself lists it as open. Our contribution is the drift-aware design plus the DriftBench benchmark.
+\item \textbf{Not better} than a template memory that learns from user feedback (StaticTemplate+Feedback) in tokens; the gain there is small and mainly in accuracy/safety.
+\item Our work is \textbf{complementary} to the generators (DIN-SQL, DAIL-SQL, CHESS) and to model routing (FrugalGPT).
+\end{itemize}
+
+\sect{7. Where to find everything on GitHub}
+Repository: \url{https://github.com/Prabhat9801/adaptive-self-learning-sql-agent}\\[2pt]
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X@{}}
+\rowcolor{lt}\textbf{Folder / file} & \textbf{What it contains}\\
+\texttt{README.md} & Project summary, results overview, how to reproduce, security note\\
+\texttt{src/driftmem/} & The implementation: \texttt{memory.py} (templates, invalidation), \texttt{agent.py} (3-tier decision engine, polling, feedback), \texttt{nlp.py} (parsing, signature), \texttt{db.py} and \texttt{workload.py} (DriftBench), \texttt{llm.py} (simulated LLM), \texttt{llm\_real.py} (real LLM client with spend limit), \texttt{realdb.py} (Spider/BIRD)\\
+\texttt{tests/} & 26 automated tests (run with \texttt{pytest})\\
+\texttt{experiments/} & Scripts that run every experiment: E1--E7 (synthetic), E8 (real LLM), E9 Spider, E10 BIRD, E11 real LLM on Spider; tuning; figure and table scripts\\
+\texttt{results/} & All outputs: \texttt{results\_summary.md}, \texttt{stats.json}, \texttt{results/realdb/} (Spider and BIRD reports), \texttt{results/real/} (real-LLM results, spend ledgers, failure analysis)\\
+\texttt{docs/FINAL\_VERDICT.md} & Where we are better, where not, issues and limitations\\
+\texttt{docs/LITERATURE.md} & Related papers and their verification status\\
+\texttt{docs/progress/} & This progress report\\
+\texttt{thesis/} & Thesis in the university format (5 chapters, LaTeX; \texttt{main.pdf})\\
+\texttt{paper/} & Research paper draft (writing in progress, under supervisor review)\\
+\end{tabularx}
+
+\sect{8. How much was tested with a real LLM (please note)}
+Most experiments use a \emph{simulated} LLM, which is free and repeatable and lets us test drift under full control. A real LLM (Claude Haiku 5.5) was used only on a \textbf{small scale}, because of API cost (total budget about \$5; about \$4.6 spent).
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}X@{}}
+\rowcolor{lt}\textbf{Experiment} & \textbf{Database} & \textbf{LLM} & \textbf{Scale}\\
+E1--E7 (main study) & Synthetic & Simulated & 10 seeds $\times$ 2000 queries\\
+E8 & Synthetic & \textbf{Real} & 4 seeds $\times$ 250 queries\\
+E9 & Spider (real) & Simulated & 5 seeds $\times$ 800 queries\\
+E10 & BIRD (real) & Simulated & 5 seeds $\times$ 800 queries\\
+E11 & Spider (real) & \textbf{Real} & 2 seeds $\times$ 60 queries per DB\\
+\end{tabularx}
+
+\textbf{What this means:} the real-LLM results (token and latency savings) point in the same direction as the simulated ones, but they are \emph{small}: confidence intervals are wide and the real-LLM run on real databases (E11) is inconclusive on accuracy. A larger real-LLM study (more seeds, more databases, BIRD) is planned future work and needs additional API budget.
+
+\sect{11. Honest limitations}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item Most experiments use a \emph{simulated} LLM; the real-LLM runs are small (4 seeds on the synthetic benchmark; 2 seeds of 60 queries on real databases) with wide confidence intervals, and the real-LLM run on real databases is inconclusive on accuracy. Total real-LLM spend about \$4.6 of a \$5 limit.
 \item Baselines are our own simplified re-implementations; no direct comparison with the original MEM-SQL or AgentSM code.
 \item Spider and BIRD experiments cover single-SELECT questions only (BIRD: 4 of 11 dev databases, 42\% of questions usable) and use a simulated LLM; complex SQL is future work.
 \item Our token advantage over a feedback-only template memory did not replicate on real databases (about 2\% more tokens on Spider and BIRD); the benefit there is small and lies in accuracy and safety (on BIRD the accuracy gain is not significant).
 \end{itemize}
 
-\sect{7. Next steps}
+\sect{12. Next steps}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}X@{}}
 \rowcolor{lt}\textbf{Task} & \textbf{Plan}\\
 Larger real-LLM run on real databases & More seeds and databases (needs additional API budget) to settle E11\\

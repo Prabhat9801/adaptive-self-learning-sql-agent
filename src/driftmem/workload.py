@@ -26,6 +26,7 @@ SIMPLE_INTENTS = {"count", "sum", "avg", "max", "min", "topn"}
 
 @dataclass(frozen=True)
 class Skeleton:
+    """A question skeleton: intent, slots and SQL builder."""
     intent: str                 # count|sum|avg|max|min|topn|group_count|join_agg
     table: str
     metric: str | None = None   # aggregation / ranking column
@@ -36,6 +37,7 @@ class Skeleton:
 
 @dataclass
 class Query:
+    """One workload query: skeleton, rendered text and slot values."""
     t: int
     skel: Skeleton
     value: object               # filter literal (str for categorical, int for numeric) or None
@@ -46,6 +48,7 @@ class Query:
 
 # ------------------------------------------------------------------ skeletons
 def all_skeletons():
+    """All 76 question skeletons of DriftBench."""
     sk = []
     for table in ["customers", "products", "orders", "employees"]:
         cats = [c for (t, c) in CAT if t == table]
@@ -93,6 +96,7 @@ def _flt(skel, value, rng, para, prefix=""):
 
 
 def render(skel: Skeleton, value, n, para: int, rng: random.Random) -> str:
+    """Render a skeleton with concrete slot values into question text."""
     tbl = skel.table
     if skel.intent == "count":
         return COUNT_T[para % 4].format(tbl=tbl, flt=_flt(skel, value, rng, para)).replace(" ?", "?").replace(" .", ".")
@@ -138,6 +142,7 @@ def build_sql(q: Query, state: SchemaState, variant: str | None = None) -> str:
         op_flip = True
 
     def cond(table, col, value):
+        """Build one SQL filter condition for the current schema state."""
         c = _cond(state, table, col, value)
         return c.replace(" > ", " < ") if op_flip and " > " in c else c
 

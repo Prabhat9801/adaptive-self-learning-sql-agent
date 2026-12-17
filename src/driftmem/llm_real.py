@@ -37,10 +37,12 @@ SYSTEM_PROMPT = (
 
 
 class BudgetExceeded(RuntimeError):
+    """Raised when a call would exceed the configured spend cap."""
     pass
 
 
 class SpendLedger:
+    """Persistent spend counter; refuses calls that would exceed the cap."""
     def __init__(self, path: Path, cap_usd: float):
         self.path, self.cap = Path(path), cap_usd
         self.total = 0.0
@@ -50,16 +52,19 @@ class SpendLedger:
             self.total, self.calls = d.get("usd", 0.0), d.get("calls", 0)
 
     def check(self, reserve: float = 0.007):  # ~ worst-case cost of one more call
+        """Raise BudgetExceeded if one more call could exceed the cap."""
         if self.total + reserve > self.cap:
             raise BudgetExceeded(f"spend cap reached: ${self.total:.3f} of ${self.cap:.2f}")
 
     def add(self, usd: float):
+        """Record the cost of a finished call."""
         self.total += usd
         self.calls += 1
         self.path.write_text(json.dumps({"usd": round(self.total, 6), "calls": self.calls, "cap_usd": self.cap}))
 
 
 def extract_sql(text: str) -> str:
+    """Extract the SQL statement from a model reply (handles code fences and prose)."""
     t = text.strip()
     m = re.search(r"```(?:sql)?\s*(.*?)```", t, flags=re.S | re.I)
     if m:
@@ -93,6 +98,7 @@ class AnthropicBackend:
 
     # harness compatibility (the simulator needs the hidden query; a real model must not)
     def bind(self, q):
+        """No-op hook: the simulated oracle needs the hidden query, a real model must not see it."""
         return None
 
     def _http(self, payload: dict) -> dict:
@@ -113,6 +119,7 @@ class AnthropicBackend:
         raise RuntimeError("unreachable")
 
     def generate_sql(self, question: str, schema_doc: str) -> LLMResult:
+        """Call the Anthropic Messages API for SQL generation (cached, budget-checked)."""
         user = f"{schema_doc}\n\nQuestion: {question}\nSQL:"
         base = f"{self.model}\n{self.system_prompt}\n{user}"
         k_legacy = hashlib.sha256(base.encode()).hexdigest()
@@ -144,6 +151,7 @@ class AnthropicBackend:
                          cost_usd=rec["in"] * self.p_in + rec["out"] * self.p_out)
 
     def generate_answer(self, question: str, rows) -> LLMResult:
+        """Answer verbalisation is not sent to the API; returns a zero-token empty result."""
         return LLMResult("", 0, 0, measured_latency=0.0, cost_usd=0.0)
 
 

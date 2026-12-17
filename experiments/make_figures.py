@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from common import EVENT_LABEL, MAIN_ORDER, group, load_exp, mean_ci, metric, param_key, resolve_dirs  # noqa: E402
+from common import EVENT_LABEL, MAIN_ORDER, group, load_exp, mean_ci, metric, resolve_dirs  # noqa: E402
 
 # Okabe-Ito colour-blind-safe palette
 C = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",

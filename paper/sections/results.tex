@@ -12,14 +12,14 @@ Table~\ref{tab:main} compares the systems on the drifting workload. Without any 
 \inputtable{main}
 \begin{figure}[t]
 \centering
-\figfile{F1_rolling_accuracy}{\columnwidth}
+\figfile{F1_rolling_accuracy}{0.92\columnwidth}
 \caption{Rolling execution accuracy (50-query window, mean over 10 seeds). Dotted lines mark drift events. Static memories without invalidation collapse after the silent unit change and never recover; feedback-based eviction recovers slowly.}
 \label{fig:rolling}
 \end{figure}
-Figure~\ref{fig:rolling} shows that after the silent unit change (query $\approx$507) \textsf{StaticTemplate} drops to about $67\%$ and stays near $75$--$80\%$ for the rest of the stream, since nothing ever removes the stale entries that still execute. \textsf{StaticTemplate+FB} drops to about $78\%$ and needs roughly 200 queries to recover, because the feedback arrives for only $20\%$ of answers and evicts one entry at a time. \sys{} and \textsf{FullFlush} show no visible dip; both detect the change through the fingerprints within one poll interval.
+Figure~\ref{fig:rolling} shows that after the silent unit change (query $\approx$507) \textsf{StaticTemplate} drops to about $67\%$ and stays near $75$--$80\%$ for the rest of the stream, since nothing ever removes the stale entries that still execute. \textsf{StaticTemplate+FB} drops to about $78\%$ and needs roughly 200 queries to recover, because the feedback arrives for only $20\%$ of answers and evicts one entry at a time. \sys{} and \textsf{FullFlush} show no visible dip; both detect the change through the fingerprints within one poll interval. Figure~\ref{fig:calls} shows the cost side: \textsf{FullFlush} accumulates extra SQL-generation calls after catalog changes, whereas \sys{} regenerates only the invalidated entries.
 \begin{figure}[t]
 \centering
-\figfile{F2_cumulative_llm_calls}{\columnwidth}
+\figfile{F2_cumulative_llm_calls}{0.85\columnwidth}
 \caption{Cumulative SQL-generation LLM calls. \textsf{FullFlush} accumulates extra calls after catalog changes; \sys{} re-generates only the invalidated entries.}
 \label{fig:calls}
 \end{figure}
@@ -29,7 +29,7 @@ Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} remove one component at a t
 \inputtable{ablation}
 \begin{figure}[t]
 \centering
-\figfile{F5_ablation}{\columnwidth}
+\figfile{F5_ablation}{0.9\columnwidth}
 \caption{Ablation summary (mean $\pm$ 95\% CI over 10 seeds).}
 \label{fig:ablation}
 \end{figure}
@@ -38,7 +38,7 @@ Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} remove one component at a t
 Fig.~\ref{fig:poll} and Table~\ref{tab:poll} vary the fingerprint poll interval $P$. Drift stays undetected for up to $P$ queries, so wrong reuse in the 50-query windows after a drift event grows from $1.4\%$ ($P=1$) to $2.3\%$ ($P=5,10$), $4.6\%$ ($P=25$) and $10.8\%$ ($P\ge100$), and overall accuracy falls from $98.2\%$ to $94.7\%$ ($P=250$), while tokens are unchanged (the memory is the same) and monitoring passes drop from $2000$ to $8$. The measured wall-clock overhead per query falls from about $9.3$\,ms to $2.0$\,ms; these timings include SQLite execution and were taken while experiments shared two CPU cores, so they are indicative only. The validation grid ($P\in\{5,10,25\}$) was flat in accuracy, so we use $P=10$.
 \begin{figure}[t]
 \centering
-\figfile{F4_poll_interval}{\columnwidth}
+\figfile{F4_poll_interval}{0.9\columnwidth}
 \caption{Effect of the poll interval (mean $\pm$ 95\% CI over 5 seeds).}
 \label{fig:poll}
 \end{figure}
@@ -57,13 +57,7 @@ Fig.~\ref{fig:pareto} places each system and the threshold sweeps in the tokens-
 \subsection{E5: Per-drift-type behaviour}
 Table~\ref{tab:drift} reports accuracy in the 50 queries after each event. \emph{Loud} events (column and table renames) are repaired by every template system that falls back to the LLM on an execution error; the remaining gap of \textsf{StaticTemplate} in those windows ($76.0\%$ and $80.6\%$) is the earlier silent unit-change error that it never repairs. The \emph{silent} events are the discriminating ones: after the unit change \textsf{StaticTemplate} reaches $68.8\%$ and \textsf{StaticTemplate+FB} $77.6\%$, whereas \sys{} reaches $96.6\%$ and \textsf{FullFlush} $96.2\%$ (\textsf{NoMemory}: $97.4\%$). After the value recode \textsf{StaticTemplate+FB} already reaches $99.0\%$ (the recode only affects queries that filter on the customer region, so presumably fewer answers are exposed in the window), while \textsf{StaticTemplate} stays at $76.0\%$. Benign events (add column, data growth) do not harm \sys{} ($98.6\%$ and $99.2\%$), and the fingerprints raised no invalidation for them: across the ten runs \sys{} invalidated $39.7$ entries on average, none during benign events, whereas \textsf{FullFlush} discarded $250$ entries, $50$ of which on benign events.
 \inputtable{drift_types}
-\begin{figure}[t]
-\centering
-\figfile{F6_execution_paths}{\columnwidth}
-\caption{Share of queries answered by each execution path.}
-\label{fig:paths}
-\end{figure}
-With the tuned thresholds $81\%$ of queries are answered by direct reuse and $4\%$ by reuse with quick validation; the rest use the LLM.
+With the tuned thresholds $80.6\%$ of queries are answered by direct reuse and $4.5\%$ by reuse with quick validation; the rest use the LLM.
 
 \subsection{E6: No-drift control}
 Table~\ref{tab:nodrift} repeats the comparison without drift to measure what the safety machinery costs. \sys{} loses nothing: $98.3\pm1.3\%$ accuracy, $140.4$ tokens, $0.13$ SQL calls and an $86.8\%$ hit rate, versus $98.0\%$, $145.9$, $0.15$ and $85.3\%$ for \textsf{StaticTemplate} (the slightly higher hit rate comes from score-based eviction under the capacity limit). \textsf{FullFlush} equals \textsf{StaticTemplate} when nothing changes, as expected.

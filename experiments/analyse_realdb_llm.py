@@ -10,7 +10,7 @@ import random
 import re
 import sys
 import tempfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,11 +19,11 @@ sys.path.insert(0, str(ROOT / "experiments"))
 
 from driftmem.agent import Agent  # noqa: E402
 from driftmem.llm_real import AnthropicBackend, SpendLedger  # noqa: E402
-from driftmem.realdb import (RealDB, fill_skeleton, load_spec, make_real_workload, plan_at, real_gold,  # noqa: E402
+from driftmem.realdb import (RealDB, load_spec, make_real_workload, plan_at, real_gold,  # noqa: E402
                              rewrite_sql, same_result_unordered)
 from driftmem.runner import same_result  # noqa: E402
 from driftmem.systems import main_systems  # noqa: E402
-from run_realdb_llm import DATA, RDB_SYSTEM_PROMPT, RealDBLLM, prompt_doc  # noqa: E402
+from run_realdb_llm import DATA, RDB_SYSTEM_PROMPT, RealDBLLM  # noqa: E402
 
 OUT = ROOT / "results" / "real"
 BENIGN = {"add_column", "data_growth"}

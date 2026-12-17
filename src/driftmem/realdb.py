@@ -9,7 +9,6 @@ The question parser (value lookup + synonym map + schema vocabulary) is a lightw
 from __future__ import annotations
 
 import json
-import math
 import random
 import re
 import sqlite3
@@ -30,6 +29,7 @@ IDENT_OK = re.compile(r"^[A-Za-z_]\w*$")
 
 
 def norm_sql(sql: str) -> str:
+    """Normalise SQL (case, whitespace, quoting) for comparison."""
     s = sql.strip().rstrip(";").strip()
     s = re.sub(r'"([^"]*)"', lambda m: "'" + m.group(1).replace("'", "''") + "'", s)
     return re.sub(r"\s+", " ", s)
@@ -49,6 +49,7 @@ def literal_spans(sql: str):
 
 
 def skeleton_key(sql: str, spans) -> str:
+    """Key identifying a SQL skeleton after literal parameterisation."""
     out = sql
     for st, en, _, _ in reversed(spans):
         out = out[:st] + "?" + out[en:]
@@ -56,6 +57,7 @@ def skeleton_key(sql: str, spans) -> str:
 
 
 def fill_skeleton(key: str, kinds, values) -> str:
+    """Fill a skeleton's placeholders with concrete literals."""
     parts = key.split("?")
     out = parts[0]
     for kind, v, rest in zip(kinds, values, parts[1:]):
@@ -131,12 +133,14 @@ class RealDB(DriftDB):
         self.value_cols = list(value_cols)      # (logical table, logical col) whose values are shown in the prompt
 
     def catalog(self):
+        """Table/column catalogue of the current schema."""
         out = {}
         for (t,) in self.conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"):
             out[t] = [(r[1], _affinity(r[2]), bool(r[5])) for r in self.conn.execute(f"PRAGMA table_info({t})")]
         return out
 
     def schema_doc(self) -> str:
+        """Schema document (CREATE statements) used in LLM prompts."""
         lines = [f"TABLE {t} (" + ", ".join(f"{c} {ty}" for c, ty, _ in cols) + ")" for t, cols in self.catalog().items()]
         for lt, lc in self.value_cols:
             pt, pc = self.state.table(lt), self.state.col(lt, lc)
@@ -152,6 +156,7 @@ class RealDB(DriftDB):
 # --------------------------------------------------------------------------------- skeletons / workload
 @dataclass
 class Slot:
+    """One literal slot of a real-database skeleton."""
     kind: str              # cat | num
     table: str | None      # logical table / column the literal is compared with (None for LIMIT)
     col: str | None
@@ -160,6 +165,7 @@ class Slot:
 
 @dataclass
 class Phrasing:
+    """One natural-language phrasing of a skeleton with its slot values."""
     question: str
     lits: list             # original literal texts, in SQL order
     spans: list            # (start, end) of each literal inside the question
@@ -167,6 +173,7 @@ class Phrasing:
 
 @dataclass
 class RSkel:
+    """A real-database question skeleton (gold SQL template plus phrasings)."""
     id: int
     key: str
     kinds: list
@@ -177,12 +184,14 @@ class RSkel:
 
 @dataclass
 class RSkelRef:
+    """Reference to a skeleton inside a workload."""
     intent: str
     id: int
 
 
 @dataclass
 class RQuery:
+    """One workload query on a real database."""
     t: int
     text: str
     sql: str               # gold SQL against the ORIGINAL (logical) schema
@@ -304,6 +313,7 @@ def compose(sk: RSkel, ph: Phrasing, values):
 
 
 def make_real_workload(skels, seed, n, p_orig=0.35):
+    """Build a Zipf-popularity workload from a database spec's skeletons."""
     rng = random.Random(seed * 7919 + 13)
     order = list(skels)
     rng.shuffle(order)
@@ -346,6 +356,7 @@ def _toks(text):
 
 
 def schema_vocab(catalog_cols):
+    """Collect schema identifiers used to ground question parsing."""
     terms = set()
     for t, cols in catalog_cols.items():
         for name in [t, *cols]:
@@ -397,6 +408,7 @@ class RealParser:
 
 
 def build_lookup(skels, conn, catalog_cols):
+    """Build value lookup tables for categorical literals of a real database."""
     lookup = {}
     for sk in skels:
         for slot in sk.slots:
@@ -487,6 +499,7 @@ def drop_unrewritable(path, skels, sched):
     alive = {sk.id: sk for sk in skels}
 
     def check():
+        """Drop skeletons whose rewritten gold SQL no longer executes on the current schema."""
         for sk in list(alive.values()):
             ph = sk.phrasings[0]
             ok, rows = db.run(rewrite_sql(fill_skeleton(sk.key, sk.kinds, ph.lits), db.state))
@@ -508,9 +521,11 @@ class RealOracleLLM:
         self._q, self._attempt = None, 0
 
     def bind(self, q):
+        """Set the query the oracle answers next (resets the retry counter)."""
         self._q, self._attempt = q, 0
 
     def generate_sql(self, question, schema_doc):
+        """Rewrite the gold SQL to the current schema, inject a mistake with probability p_err, and model token usage."""
         q = self._q
         rng = random.Random(hash((self.seed, q.t, self._attempt)) & 0xFFFFFFFF)
         self._attempt += 1
@@ -521,6 +536,7 @@ class RealOracleLLM:
         return LLMResult(sql, count_tokens(prompt), count_tokens(sql))
 
     def generate_answer(self, question, rows):
+        """Template answer with modelled token usage."""
         body = format_rows(rows)
         prompt = f"{ANSWER_PROMPT}\nQuestion: {question}\nResult: {body}\nAnswer:"
         answer = template_answer(question, rows) if rows else "No matching rows were found."
@@ -529,6 +545,7 @@ class RealOracleLLM:
 
 @dataclass
 class DBSpec:
+    """Specification of a benchmark database: path, skeletons and drift plan."""
     db_id: str
     path: str
     skels: list
@@ -554,6 +571,7 @@ def load_bird_dev(path) -> list:
 
 
 def load_spec(db_id, root: Path, dev, n_ref=800, db_subdir="database") -> DBSpec | None:
+    """Load a database spec (Spider or BIRD) from the local data directory."""
     path = Path(root) / db_subdir / db_id / f"{db_id}.sqlite"
     db = RealDB(path)
     cat = db.catalog()
@@ -584,6 +602,7 @@ _GOLD: dict = {}
 
 
 def real_gold(spec: DBSpec, seed, n, wl):
+    """Gold answer rows for a query on the current (possibly drifted) schema."""
     key = (spec.db_id, seed, n)
     if key in _GOLD:
         return _GOLD[key]

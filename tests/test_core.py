@@ -5,11 +5,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from driftmem import nlp
-from driftmem.db import DriftDB, default_drift_schedule
+from driftmem.db import DriftDB
 from driftmem.memory import instantiate, parameterize
 from driftmem.runner import run_system, same_result
 from driftmem.systems import main_systems, ours
-from driftmem.workload import Query, all_skeletons, build_sql, make_workload, render
+from driftmem.workload import Query, all_skeletons, build_sql, render
 from driftmem.vocab import CAT, NUM
 
 

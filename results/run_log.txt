@@ -1,4 +1,4 @@
-[E1] main comparison under the default drift schedule: 70 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E1_main.json
+[E1] main comparison under the default drift schedule: 70 jobs to run (0 already done) -> <local>\results\raw\E1_main.json
   [E1] 1/70 NoMemory None seed=0 EX=0.964 (12.51s)
   [E1] 2/70 GPTCache-style None seed=0 EX=0.656 (13.8s)
   [E1] 3/70 StaticTemplate None seed=0 EX=0.697 (9.15s)
@@ -70,7 +70,7 @@
   [E1] 69/70 Ours None seed=9 EX=0.991 (13.13s)
   [E1] 70/70 Ours+RT None seed=9 EX=0.991 (10.34s)
 [E1] done in 688s
-[E2] ablations of the proposed system: 80 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E2_ablation.json
+[E2] ablations of the proposed system: 80 jobs to run (0 already done) -> <local>\results\raw\E2_ablation.json
   [E2] 1/80 - fine invalidation None seed=0 EX=0.665 (9.01s)
   [E2] 2/80 Ours (core) None seed=0 EX=0.968 (11.93s)
   [E2] 3/80 - confidence tiers None seed=0 EX=0.970 (7.69s)
@@ -152,7 +152,7 @@
   [E2] 79/80 - quick validation None seed=9 EX=0.991 (6.01s)
   [E2] 80/80 + response templates None seed=9 EX=0.991 (5.62s)
 [E2] done in 281s
-[E3] schema-poll interval sweep (detection latency): 35 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E3_poll.json
+[E3] schema-poll interval sweep (detection latency): 35 jobs to run (0 already done) -> <local>\results\raw\E3_poll.json
   [E3] 1/35 Ours {'poll': 5} seed=0 EX=0.968 (10.49s)
   [E3] 2/35 Ours {'poll': 10} seed=0 EX=0.968 (7.05s)
   [E3] 3/35 Ours {'poll': 25} seed=0 EX=0.965 (5.94s)
@@ -189,7 +189,7 @@
   [E3] 34/35 Ours {'poll': 100} seed=4 EX=0.968 (4.16s)
   [E3] 35/35 Ours {'poll': 250} seed=4 EX=0.945 (4.02s)
 [E3] done in 146s
-[E4] similarity-threshold sweeps of the cache baselines (Pareto): 50 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E4_threshold.json
+[E4] similarity-threshold sweeps of the cache baselines (Pareto): 50 jobs to run (0 already done) -> <local>\results\raw\E4_threshold.json
   [E4] 1/50 GPTCache-style {'raw_threshold': 0.7} seed=0 EX=0.279 (6.92s)
   [E4] 2/50 GPTCache-style {'raw_threshold': 0.75} seed=0 EX=0.384 (6.95s)
   [E4] 3/50 GPTCache-style {'raw_threshold': 0.8} seed=0 EX=0.490 (5.05s)
@@ -241,7 +241,7 @@
   [E4] 49/50 StaticTemplate {'tmpl_sim_threshold': 0.8} seed=4 EX=0.753 (3.99s)
   [E4] 50/50 StaticTemplate {'tmpl_sim_threshold': 0.9} seed=4 EX=0.756 (3.81s)
 [E4] done in 137s
-[E5] no-drift control: 35 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E5_nodrift.json
+[E5] no-drift control: 35 jobs to run (0 already done) -> <local>\results\raw\E5_nodrift.json
   [E5] 1/35 NoMemory None seed=0 EX=0.964 (6.16s)
   [E5] 2/35 GPTCache-style None seed=0 EX=0.684 (7.95s)
   [E5] 3/35 StaticTemplate None seed=0 EX=0.977 (8.62s)
@@ -278,7 +278,7 @@
   [E5] 34/35 Ours None seed=4 EX=0.984 (6.93s)
   [E5] 35/35 Ours+RT None seed=4 EX=0.984 (8.14s)
 [E5] done in 598s
-[E6] encoder-noise sensitivity: 40 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E6_noise.json
+[E6] encoder-noise sensitivity: 40 jobs to run (0 already done) -> <local>\results\raw\E6_noise.json
   [E6] 1/40 StaticTemplate+FB {'sigma': 0.0} seed=0 EX=0.961 (10.09s)
   [E6] 2/40 Ours {'sigma': 0.0} seed=0 EX=0.962 (12.77s)
   [E6] 3/40 StaticTemplate+FB {'sigma': 0.15} seed=0 EX=0.961 (10.07s)
@@ -320,7 +320,7 @@
   [E6] 39/40 StaticTemplate+FB {'sigma': 0.45} seed=4 EX=0.974 (5.49s)
   [E6] 40/40 Ours {'sigma': 0.45} seed=4 EX=0.917 (8.09s)
 [E6] done in 205s
-[E7] LLM error-rate sensitivity: 45 jobs to run (0 already done) -> C:\Users\prabh\Desktop\Minor Project\results\raw\E7_perr.json
+[E7] LLM error-rate sensitivity: 45 jobs to run (0 already done) -> <local>\results\raw\E7_perr.json
   [E7] 1/45 NoMemory {'p_err': 0.0} seed=0 EX=1.000 (16.0s)
   [E7] 2/45 StaticTemplate+FB {'p_err': 0.0} seed=0 EX=0.989 (16.7s)
   [E7] 3/45 NoMemory {'p_err': 0.05} seed=0 EX=0.964 (6.75s)
