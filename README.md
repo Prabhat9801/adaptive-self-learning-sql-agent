@@ -168,6 +168,14 @@ Claude Haiku 5.5, 4 Spider databases, only 2 seeds x 60 queries per database (bu
 
 > **The first (initial) E11 run was affected by a harness problem** (`results/real/REALDB_LLM_ANALYSIS.md`): 14.2 % of NoMemory answers were truncated at `max_tokens=300`, and a bug stored blank SQL as a zero-row success. Both are fixed (26 tests pass) and the corrected run above replaces it; the old results are kept for the record (`realdb_llm.json`). Total real-LLM spend about $4.6 of the $5 limit.
 
+### E12: the real GPTCache library (`experiments/run_gptcache.py`, `results/gptcache/REPORT.md`)
+
+`gptcache` 0.1.44 with its default pipeline (Onnx embeddings, sqlite+faiss, SearchDistanceEvaluation) caching question -> SQL, same setting as E1. At the library default `similarity_threshold=0.8` (= cosine >= 0.6) it reaches **27.8 % EX with 72.1 % wrong reuse per query**; even at 0.95 it reaches only 67.7 % EX at 199 tokens/query (Ours: 98.7 %, 155). Without drift it is just as bad (76 % wrong reuse): it confuses questions that differ only in literals. Our earlier "GPTCache-style" re-implementation was therefore *more* favourable to GPTCache than the real library. Optional dependencies: `requirements-gptcache.txt`.
+
+### E13: stress scenarios for decay, confidence tiers, quick validation (`experiments/run_stress.py`, `results/stress/REPORT.md`)
+
+Slow monitor (poll 250), 20 % wrong feedback, popularity shift at the midpoint, and all combined. **Decay** pays off under a popularity shift (removing it costs +47 tokens/query, +28 %). **Confidence** saves ~15 tokens/query (~10 %) under noisy feedback but *hurts* with a slow monitor (EX 95.6 % vs 97.7 % for evict-on-thumbs-down): high confidence keeps a silently stale template in the direct tier. **Quick validation** never changes an outcome (EXPLAIN only catches what execution catches; the empty-result check never fires). An exploratory variant, `feedback="verify"` (a thumbs-down forces re-generation before the next reuse), fixes the slow-monitor case (97.8 %, +1 token/query) but loses the noisy-feedback token saving; it was added after seeing these results and is not tuned. Hinglish write-up: `docs/TEST3_TEST4_RESULTS.md`.
+
 ## Method in one paragraph
 
 1. **Preprocess & fingerprint** – literals are slotted (`<cat:region>`, `<num>`); intent and a structural

@@ -1,0 +1,6 @@
+# Optional: only needed for E12 (experiments/run_gptcache.py), the real GPTCache baseline.
+gptcache==0.1.44
+faiss-cpu
+onnxruntime
+sqlalchemy
+transformers<4.46

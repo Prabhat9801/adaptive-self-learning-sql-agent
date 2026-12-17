@@ -33,11 +33,12 @@ def _sched(n, drift, schedule):
     return (schedule if schedule is not None else default_drift_schedule(n)) if drift else []
 
 
-def gold_answers(seed: int, n: int, drift: bool = True, schedule=None):
+def gold_answers(seed: int, n: int, drift: bool = True, schedule=None, workload_kw=None):
     """Gold (ok, rows) per query index for one seed; identical for every system, so computed once."""
     from .workload import build_sql
 
-    key = (seed, n, drift, repr(schedule))
+    workload_kw = workload_kw or {}
+    key = (seed, n, drift, repr(schedule), repr(sorted(workload_kw.items())))
     if key in _GOLD_CACHE:
         return _GOLD_CACHE[key]
     db = DriftDB(seed)
@@ -45,7 +46,7 @@ def gold_answers(seed: int, n: int, drift: bool = True, schedule=None):
     for t, name, kw in _sched(n, drift, schedule):
         by_t.setdefault(t, []).append((name, kw))
     out = []
-    for t, q in enumerate(make_workload(seed, n)):
+    for t, q in enumerate(make_workload(seed, n, **workload_kw)):
         for name, kw in by_t.get(t, []):
             db.apply(name, kw)
         out.append(db.run(build_sql(q, db.state)))
@@ -54,17 +55,24 @@ def gold_answers(seed: int, n: int, drift: bool = True, schedule=None):
 
 
 def run_system(cfg: AgentConfig, seed: int, n: int = 2000, p_err: float = 0.05, fb_rate: float = 0.2,
-               drift: bool = True, schedule=None, llm_factory=None):
-    """Returns (records as list[dict], summary dict, extra dict). `llm_factory(db)` may supply a real backend."""
+               drift: bool = True, schedule=None, llm_factory=None, agent_factory=None,
+               workload_kw=None, fb_noise: float = 0.0):
+    """Returns (records as list[dict], summary dict, extra dict).
+
+    `llm_factory(db)` may supply a real backend; `agent_factory(cfg)` a different agent class (e.g. the
+    real-GPTCache baseline); `workload_kw` is passed to `make_workload` (e.g. a popularity shift);
+    `fb_noise` is the probability that a piece of user feedback is wrong (thumbs flipped).
+    """
     db = DriftDB(seed)
-    wl = make_workload(seed, n)
+    wl = make_workload(seed, n, **(workload_kw or {}))
     by_t = {}
     for t, name, kw in _sched(n, drift, schedule):
         by_t.setdefault(t, []).append((name, kw))
-    gold = gold_answers(seed, n, drift, schedule)
+    gold = gold_answers(seed, n, drift, schedule, workload_kw)
     llm = llm_factory(db) if llm_factory else SimulatedLLM(db.state, seed, p_err)
-    agent = Agent(cfg)
+    agent = agent_factory(cfg) if agent_factory else Agent(cfg)
     fb_rng = random.Random(seed * 31 + 5)
+    noise_rng = random.Random(seed * 53 + 11)
     recs, event_times = [], []
     for t, q in enumerate(wl):
         for name, kw in by_t.get(t, []):
@@ -75,9 +83,12 @@ def run_system(cfg: AgentConfig, seed: int, n: int = 2000, p_err: float = 0.05, 
         rec, rows = agent.step(t, q, db, llm)
         rec.correct = bool(gold_ok and same_result(rows, gold_rows))
         give = fb_rng.random() < fb_rate  # always draw so streams stay aligned across systems
+        flip = noise_rng.random() < fb_noise
         if give:
-            agent.feedback(rec.correct)
+            agent.feedback(rec.correct != flip)
         recs.append(rec)
+    if hasattr(agent, "close"):
+        agent.close()
     rows_out = [asdict(r) for r in recs]
     extra = {
         "events": event_times,

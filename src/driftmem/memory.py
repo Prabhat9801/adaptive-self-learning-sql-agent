@@ -34,6 +34,7 @@ class Entry:
     reuse: int = 0
     stale: bool = False
     nz: float = 1.0                 # fraction of recent results that were non-empty/non-zero
+    suspect: bool = False           # feedback="verify": a thumbs-down forces re-generation before the next reuse
 
     def decay_to(self, t, half_life):
         if half_life and t > self.last_t:

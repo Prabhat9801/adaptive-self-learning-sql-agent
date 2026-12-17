@@ -35,7 +35,7 @@ class AgentConfig:
     poll: int = 10
     decay: bool = False
     half_life: float = 400.0
-    feedback: str = "none"           # none | evict | confidence
+    feedback: str = "none"           # none | evict | confidence | verify (confidence + re-generate after a thumbs-down)
     fail_penalty: float = 2.0
     fb_penalty: float = 2.0
     resp_templates: bool = False
@@ -119,6 +119,8 @@ class Agent:
                 e.s += 1.0
             else:
                 e.f += c.fb_penalty
+                if c.feedback == "verify":
+                    e.suspect = True
 
     # ----------------------------------------------------------------- storing
     def _store(self, t, parsed, vec, sql, rows, db, cand, sim):
@@ -134,6 +136,7 @@ class Agent:
         nz = 0.0 if is_empty_result(rows) else 1.0
         if cand is not None and sim >= merge_thr and cand.slot_kinds == kinds:
             same = cand.sql == tpl and not cand.stale
+            cand.suspect = False   # re-generated: the LLM either confirmed or replaced this template
             if same:
                 cand.s += 1.0
                 cand.nz = 0.8 * cand.nz + 0.2 * nz
@@ -173,6 +176,8 @@ class Agent:
             if cand is not None:
                 if cand.stale:
                     rec.stale_hit = True
+                elif cand.suspect:
+                    pass   # doubted by the user: re-generate with the LLM instead of reusing
                 else:
                     cand.decay_to(t, hl)
                     inst = instantiate(cand.sql, cand.slots, parsed.slots)

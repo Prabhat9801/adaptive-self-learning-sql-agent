@@ -189,15 +189,24 @@ ERROR_VARIANTS = {
 
 
 # ----------------------------------------------------------------- workload
-def make_workload(seed: int, n: int, zipf: float = 1.0):
-    """Sample n queries. Skeleton popularity ~ Zipf; literals and paraphrases are random."""
+def make_workload(seed: int, n: int, zipf: float = 1.0, shift_at=None):
+    """Sample n queries. Skeleton popularity ~ Zipf; literals and paraphrases are random.
+
+    `shift_at` (fraction of n, optional): from that point on, the popularity ranking is re-drawn, i.e. what
+    users ask about changes (popularity shift). Without it the output is unchanged.
+    """
     rng = random.Random(seed * 7919 + 13)
     skels = all_skeletons()
     rng.shuffle(skels)
     weights = [1.0 / (i + 1) ** zipf for i in range(len(skels))]
+    skels2 = None
+    if shift_at is not None:
+        skels2 = list(skels)
+        random.Random(seed * 104729 + 7).shuffle(skels2)
     out = []
     for t in range(n):
-        sk = rng.choices(skels, weights)[0]
+        pool = skels2 if skels2 is not None and t >= int(shift_at * n) else skels
+        sk = rng.choices(pool, weights)[0]
         value = None
         if sk.fcol is not None:
             if any(sk.fcol == c for (_, c) in CAT):
