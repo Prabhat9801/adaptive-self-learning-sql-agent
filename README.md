@@ -37,12 +37,13 @@ Minor Project/
 │   ├── llm.py                   # LLM backend protocol + SimulatedLLM (token/latency/cost model)
 │   ├── llm_real.py              # Anthropic backend (spend ledger, total $5 cap, response cache)
 │   ├── memory.py                # memory entries, SQL templatisation, confidence, invalidation
+│   ├── gptcache_real.py         # E12: wrapper around the real gptcache library (optional dependency)
 │   ├── realdb.py                # E9/E10: Spider and BIRD databases, workload, drift on real DBs
 │   ├── agent.py                 # the agent (all compared systems are configs of one class)
 │   ├── systems.py               # named systems + ablations
 │   └── runner.py                # experiment harness + metrics
 ├── tests/                       # pytest unit/integration tests
-├── experiments/                 # run_experiments.py, tune.py, run_real_llm.py, make_figures/tables/diagrams
+├── experiments/                 # run_experiments.py, tune.py, run_real_llm.py, run_gptcache.py (E12), run_stress.py (E13), make_figures/tables/diagrams
 ├── results/                     # raw/, figures, hparams.json, tuning.json, stats.json, summary
 ├── paper/                       # IEEE-format paper (main.tex, sections/, refs.bib, figures/, tables/)
 └── thesis/                      # CSVTU-format minor project report (main.tex, chapters/, frontmatter/)
@@ -57,15 +58,23 @@ Minor Project/
 | E9 | Real databases | 5 Spider dev DBs | Simulated | 5 seeds x 800 queries |
 | E10 | Real databases | 4 BIRD dev DBs | Simulated | 5 seeds x 800 queries |
 | E11 | Real LLM on real databases (corrected run) | 4 Spider dev DBs | Claude Haiku 5.5 | 2 seeds x 60 queries per DB (inconclusive on accuracy) |
+| E12 | Real `gptcache` library baseline (contributed by Vidhirani Netam) | DriftBench | Simulated | 10 seeds x 2000 queries, 4 thresholds |
+| E13 | Stress scenarios (slow monitor, noisy feedback, popularity shift, combined) + `verify` feedback variant (Vidhirani Netam) | DriftBench | Simulated | 10 seeds x 2000 queries, 5 scenarios |
 
-**Where we are better and where we are not** is spelled out in [`docs/FINAL_VERDICT.md`](docs/FINAL_VERDICT.md): safer and cheaper than similarity caches, drift-unaware templates and flush-everything memories; **not** better than a feedback-only template memory in tokens, and E11 is small. Venue options: [`docs/VENUES.md`](docs/VENUES.md); viva preparation: [`docs/VIVA_QA.md`](docs/VIVA_QA.md). Total real-LLM spend about $4.64 of a $5 budget. 26 automated tests.
+**Where we are better and where we are not** is spelled out in [`docs/FINAL_VERDICT.md`](docs/FINAL_VERDICT.md): safer and cheaper than similarity caches, drift-unaware templates and flush-everything memories; **not** better than a feedback-only template memory in tokens, and E11 is small. Venue options: [`docs/VENUES.md`](docs/VENUES.md); viva preparation: [`docs/VIVA_QA.md`](docs/VIVA_QA.md). Total real-LLM spend about $4.64 of a $5 budget. `pytest`: 32 passed, 1 skipped (the skipped test needs the optional `gptcache` library, see `requirements-gptcache.txt`).
 
 ## Setup
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe -m pytest tests -q   # 32 passed, 1 skipped without gptcache
+
+# Optional: E12 (real GPTCache) and E13 (stress scenarios); no API cost
+.\.venv\Scripts\python.exe -m pip install -r requirements-gptcache.txt
+.\.venv\Scripts\python.exe -I experiments\run_gptcache.py --embed-only   # step 1: embeddings
+.\.venv\Scripts\python.exe -I experiments\run_gptcache.py                # step 2: run + report
+.\.venv\Scripts\python.exe -I experiments\run_stress.py
 ```
 
 ## Reproduce everything
@@ -123,9 +132,12 @@ size, LLM error rate and feedback rate.
 | **Ours** | **98.7 ± 0.6 %** | **155** | **0.8 %** |
 | Ours + response templates | 98.7 ± 0.6 % | 91 | 0.8 % |
 
-Fine-grained invalidation is the decisive component (ablation: 98.7 % -> 80.4 % without it). Confidence tiers,
-decay and quick validation showed **no measurable effect** on this benchmark, and the gain over the
-feedback-only baseline is small (+1.3 pp, 2 % tokens). Full details: `results/results_summary.md`, `paper/main.pdf`.
+Fine-grained invalidation is the decisive component (ablation: 98.7 % -> 80.4 % without it). In the base setting
+(E2) confidence tiers, decay and quick validation show no measurable effect, and the gain over the
+feedback-only baseline is small (+1.3 pp, 2 % tokens). The stress tests (E13) refine this: **decay** saves ~47
+tokens/query under a popularity shift, **confidence tiers** save tokens under noisy feedback but *hurt* accuracy
+(about 2 pp) when the drift monitor is slow, and **quick validation** never changes an outcome. Full details:
+`results/results_summary.md`, `results/stress/REPORT.md`, `paper/main.pdf`.
 What remains before submission is in `docs/NEXT_STEPS.md`.
 
 ### Real-LLM validation (E8, `experiments/run_real_llm.py`, `results/real/`)
@@ -183,7 +195,7 @@ Claude Haiku 5.5, 4 Spider databases, only 2 seeds x 60 queries per database (bu
 
 **Reading:** Ours matches NoMemory accuracy at about 44 % fewer tokens and about half the latency, but all accuracy intervals overlap (inconclusive on accuracy) and Ours has **higher wrong reuse than FullFlush** (a wrong LLM answer is stored and reused).
 
-> **The first (initial) E11 run was affected by a harness problem** (`results/real/REALDB_LLM_ANALYSIS.md`): 14.2 % of NoMemory answers were truncated at `max_tokens=300`, and a bug stored blank SQL as a zero-row success. Both are fixed (26 tests pass) and the corrected run above replaces it; the old results are kept for the record (`realdb_llm.json`). Total real-LLM spend about $4.6 of the $5 limit.
+> **The first (initial) E11 run was affected by a harness problem** (`results/real/REALDB_LLM_ANALYSIS.md`): 14.2 % of NoMemory answers were truncated at `max_tokens=300`, and a bug stored blank SQL as a zero-row success. Both are fixed (tests pass) and the corrected run above replaces it; the old results are kept for the record (`realdb_llm.json`). Total real-LLM spend about $4.6 of the $5 limit.
 
 ### E12: the real GPTCache library (`experiments/run_gptcache.py`, `results/gptcache/REPORT.md`)
 

@@ -52,7 +52,7 @@ Wang, Pei, Hou, Liu, Chen, Li, Luo, Du. arXiv 2611.18338, Nov 2026.
 3. **DriftBench (benchmark):** repeated-query workload generator jisme benign, loud aur silent drift hota hai. Real SQLite databases par chalta hai, correctness execution se check hoti hai.
 4. **Evaluation:** no memory, GPTCache-style cache, static template memory (feedback ke saath aur bina), aur flush-on-change se comparison. Saath mein ablations, poll-interval sweep aur no-drift control.
 
-**Limitation (honestly batana hai):** main experiments (E1–E7) simulated LLM par chale hain. Ek chhota real-LLM test (E8: Claude Haiku 5.5, 3 seeds × 250 queries) bhi hai. Isliye results memory/decision layer ka behaviour dikhate hain, real model ki language understanding nahi.
+**Limitation (honestly batana hai):** main experiments (E1–E7) simulated LLM par chale hain. Ek chhota real-LLM test (E8: Claude Haiku 5.5, 4 seeds × 250 queries) bhi hai. Isliye results memory/decision layer ka behaviour dikhate hain, real model ki language understanding nahi.
 
 ---
 

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{E13: stress scenarios (simulated LLM, 10 seeds $\times$ 2000 queries; mean EX in \% / tokens per query). Slow monitor: poll every 250 queries; pop-shift: popularity re-drawn at the midpoint; combined: both plus noisy feedback. Removing quick validation gives numbers identical to the core in every scenario and is not shown.}
+\label{tab:stress}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Base} & \multicolumn{2}{c}{Slow monitor} & \multicolumn{2}{c}{Pop-shift} & \multicolumn{2}{c}{Combined} \\
+System & EX & Tok & EX & Tok & EX & Tok & EX & Tok \\
+\midrule
+\sys{} (core) & 98.7 & 155 & 95.6 & 155 & 98.6 & 168 & 95.5 & 168 \\
+\quad $-$ decay & 98.8 & 161 & 95.6 & 161 & 98.6 & 215 & 95.2 & 212 \\
+\quad $-$ confidence tiers & 98.8 & 160 & 97.7 & 160 & 98.9 & 163 & 97.5 & 174 \\
+StaticTemplate+FB & 97.3 & 158 & 97.3 & 158 & 97.5 & 161 & 97.1 & 172 \\
+\sys{} + verify & 99.0 & 155 & 97.8 & 156 & 98.8 & 168 & 97.4 & 181 \\
+\bottomrule
+\end{tabular}}
+\end{table}

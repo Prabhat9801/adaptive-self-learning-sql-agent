@@ -32,6 +32,7 @@ The objectives of the project are:
   \item \textbf{Evaluate ablations and sensitivity.} To measure the contribution of each component through ablations, polling-interval and threshold sweeps, sensitivity to encoder noise and LLM error rate, and a no-drift control.
   \item \textbf{Validate on a real LLM.} To check the main findings with a real LLM on the synthetic benchmark, under a fixed total spending limit.
   \item \textbf{Evaluate on real databases.} To repeat the drift experiments on real benchmark databases (Spider and BIRD) with a simulated LLM, and on a small scale with a real LLM.
+  \item \textbf{Test robustness.} To compare with the real GPTCache library and to test decay, confidence tiers and quick validation under stress (slow schema monitor, noisy feedback, popularity shift).
   \item \textbf{Write a research paper.} To document the work as a conference-style paper and this report. The achievement of each objective is reviewed in Table~\ref{tab:objectives}.
 \end{enumerate}
 

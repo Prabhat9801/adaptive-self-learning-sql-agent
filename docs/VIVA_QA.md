@@ -59,10 +59,10 @@ Control aur repeatability ke liye: drift events jab chahein laga sakte hain, 10 
 Execution accuracy (result gold ke barabar), tokens per query, latency, wrong-reuse rate (memory se galat jawab), aur confidence intervals (95%, seeds par) aur paired bootstrap. Wrong-reuse sabse zaroori safety metric hai.
 
 **10. Ablation se kya mila?**
-Fine invalidation hatane par accuracy 98.7% se 80.4%: sabse zaroori component. Fingerprint gate hatane par 93.3%. Decay, confidence tiers aur quick validation ka measurable fayda nahi dikha. Ye hum honestly bolte hain.
+Fine invalidation hatane par accuracy 98.7% se 80.4%: sabse zaroori component. Fingerprint gate hatane par 93.3%. Base setting me decay, confidence tiers aur quick validation ka fark nahi dikha; stress tests (E13) me decay popularity shift par ~47 tokens/query bachata hai, confidence tiers noisy feedback me tokens bachate hain par slow monitor me accuracy ~2pp ghatate hain, aur quick validation kabhi kuch nahi badalta. Ye hum honestly bolte hain (Q26-Q30).
 
 **11. Aap kin systems se behtar ho?**
-GPTCache-style (wrong reuse 29-52% vs hamara 1-2%), drift-unaware templates (14-18pp accuracy loss), aur FullFlush (15-19% kam tokens). NoMemory ke muqable 44-70% kam tokens.
+GPTCache-style (wrong reuse 29-52% vs hamara 1-2%; asli GPTCache library par bhi: 31-84% wrong reuse, Q26), drift-unaware templates (14-18pp accuracy loss), aur FullFlush (15-19% kam tokens). NoMemory ke muqable 44-70% kam tokens.
 
 **12. Kahan behtar nahi ho?**
 StaticTemplate+Feedback se tokens mein nahi (Spider +2%, BIRD +1.8% zyada). Accuracy ka fayda chhota hai (+0.4 se +2.3pp), BIRD par statistically zero ke barabar. E11 mein FullFlush ka wrong reuse kam hai (5.4% vs hamara 10.0%).
@@ -89,13 +89,13 @@ Synthetic data par validation seeds (100-102) par tune kiye, test seeds 0-9 alag
 Real-LLM kul $4.64 of $5 (synthetic real run ~$2.6, Spider runs ~$2.0). Spend ledger aur hard cap ke saath.
 
 **20. Reproducibility kaise?**
-Fixed seeds, saari commands README aur thesis appendix mein, results files `results/` mein, 26 automated tests. Response cache se real-LLM runs repeat ho sakte hain.
+Fixed seeds, saari commands README aur thesis appendix mein, results files `results/` mein, 32 automated tests passed (+1 skipped, optional gptcache library). Response cache se real-LLM runs repeat ho sakte hain.
 
 **21. Ethics aur security?**
 Synthetic data, public benchmarks (Spider, BIRD), koi personal data nahi. API key sirf environment variable se, kisi file ya repo mein nahi; chat mein jo keys aayi unhe revoke karna hai.
 
 **22. Aapki sabse badi limitation?**
-Main evaluation simulated LLM par hai aur real-LLM run chhote hain. Baselines hamare simplified re-implementations hain; asli MEM-SQL/AgentSM code se comparison nahi hua. Drift events synthetic hain, real production logs nahi.
+Main evaluation simulated LLM par hai aur real-LLM run chhote hain. MEM-SQL-like aur AgentSM-like baselines hamare simplified re-implementations hain; asli MEM-SQL/AgentSM code se comparison nahi hua (GPTCache ka asli library se hua, E12). Slow drift monitor par design fragile hai (E13). Drift events synthetic hain, real production logs nahi.
 
 **23. Agar zyada budget hota to kya karte?**
 BIRD par real LLM ke saath zyada seeds aur queries, complex SQL (joins, nested), asli MEM-SQL se comparison, real schema-migration logs se drift, aur memory mein store karne se pehle generated SQL ka verification.
@@ -106,8 +106,25 @@ Jin companies mein LLM se SQL banta hai aur database/schemas badalte rehte hain 
 **25. Paper mein sahi claim kya hai?**
 "Hum badalte databases par LLM text-to-SQL memory ko safe rakhne ka design aur uska pehla controlled study dete hain." State-of-the-art, "MEM-SQL se behtar", ya "feedback-only memory se kam tokens" claim nahi karte.
 
+**26. Asli GPTCache library se kyun compare kiya (E12)?**
+Reviewer pooch sakta tha ki "GPTCache-style" baseline aapka apna banaya hai. Isliye `gptcache` 0.1.44 (Onnx embeddings, sqlite+faiss, SearchDistanceEvaluation) install karke question to SQL cache ki tarah chalaya. Default threshold 0.8 par EX 27.8%, wrong reuse 72.1%; 0.95 par bhi EX 67.7%, wrong reuse 31.5%, 199 tokens. Hamara: 98.7%, 0.8%, 155 tokens. Bina drift ke bhi 76% wrong reuse: wo literals me fark nahi samajhta. Caveat: GPTCache ka asli kaam pure-jawab caching hai, default embeddings use hue, synthetic DB aur simulated LLM.
+
+**27. Stress tests (E13) me kya dikha?**
+Paanch scenarios: base, slow monitor (poll 250), 20% galat feedback, popularity shift, combined. 10 seeds paired. Hum ne har component ko ek-ek karke hataya.
+
+**28. To kaun sa component kaam ka hai?**
+Fine invalidation sabse zaroori (98.7 se 80.4%). Decay: popularity shift me +47 tokens/query bina decay ke. Confidence tiers: noisy feedback me ~15 tokens bachate hain. Quick validation: kisi scenario me fark zero (EXPLAIN wahi pakadta hai jo execution bhi pakdegi; empty-result check kabhi fire nahi hua, kyunki unit change me result 100 guna bada hota hai, khaali nahi).
+
+**29. Hamara design kahan fragile hai?**
+Slow monitor par: silent drift ke baad template ka confidence itna high rehta hai ki thumbs-down ke baad bhi wo direct tier me reuse hota hai. Confidence tiers hatane par EX +2.07pp [1.21, 2.92], wrong reuse -2.07pp. Is setting me StaticTemplate+FB hamare core se +1.71pp behtar hai. Combined stress me bhi +2.04pp. Isliye monitor tez hona zaroori hai.
+
+**30. "verify" feedback mode kya hai?**
+Thumbs-down milte hi entry suspect; agle matching sawaal par LLM se SQL dobara banta hai: same aaya to confidence bacha, alag aaya to template replace. Slow monitor me EX 95.6 se 97.8%, base me +0.30pp [0.05, 0.54], combined +1.93pp, tokens lagbhag same (noisy feedback me +13). Lekin ye results dekhne ke baad joda gaya aur tune nahi hua: headline method nahi, exploratory variant; naye seeds par test chahiye.
+
 ## Mat bolna
 - "Hum sabse best hain."
 - "NoMemory se zyada accurate hain."
 - E11 se koi accuracy conclusion.
 - "Asli MEM-SQL se behtar" (seedha muqabla nahi hua).
+- "Har component ka fayda saabit hai" (quick validation ka nahi).
+- "verify" variant ko main result batana (post-hoc).

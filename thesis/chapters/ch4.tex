@@ -14,7 +14,7 @@ Ours reaches 98.7\% execution accuracy (EX) with 155 tokens per query, i.e.\ 69.
 
 \subsection{Ablation study}
 \input{../paper/tables/ablation.tex}
-Table~\ref{tab:ablation} shows that removing fine-grained invalidation is decisive: EX drops from 98.7\% to 80.4\% and wrong reuse rises to 19.2\%. Removing the structural fingerprint gate costs 5.4 points (93.3\%). Removing feedback costs 0.8 points (97.9\%). Removing confidence tiers, decay or the quick-validation step produced no measurable change in EX (differences are well inside the CIs); the quick-validation sanity check never fired in these runs.
+Table~\ref{tab:ablation} shows that removing fine-grained invalidation is decisive: EX drops from 98.7\% to 80.4\% and wrong reuse rises to 19.2\%. Removing the structural fingerprint gate costs 5.4 points (93.3\%). Removing feedback costs 0.8 points (97.9\%). Removing confidence tiers, decay or the quick-validation step produced no significant change in EX in this default setting (the confidence-tier difference of +0.14 points has an interval just including zero); the quick-validation sanity check never fired. These three components were therefore re-examined under stress (Section~\ref{sec:e13-results}), where decay and the confidence tiers turned out to matter, in different directions.
 
 \subsection{Effect of drift type}
 \input{../paper/tables/drift_types.tex}
@@ -156,6 +156,55 @@ Ours & 75.2 $\pm$ 29.1 & 565 $\pm$ 408 & 0.59 $\pm$ 0.29 & 9.4 $\pm$ 7.9 & 1.14 
 \end{tabular}}
 \end{table}
 
+\subsection{Real GPTCache library (E12)}\label{sec:e12-results}
+Experiment E12 replaces our own GPTCache-style re-implementation by the real \texttt{gptcache} library (version 0.1.44, default pipeline: Onnx \texttt{paraphrase-albert} embeddings, sqlite and faiss storage, \texttt{SearchDistanceEvaluation}); it was contributed by Vidhirani Netam. The cache maps a question to its SQL and has no invalidation, confidence or feedback. The library normalises embeddings, so its \texttt{similarity\_threshold} $s$ corresponds to a cosine similarity of at least $2s-1$ (0.8 means cosine $\ge0.6$). Four thresholds were run (10 seeds $\times$ 2000 queries, DriftBench, simulated LLM). The embedding model and the library defaults were \emph{not} tuned; a different embedding model or a stricter evaluator could behave better.
+
+\begin{table}[H]\centering\small\setstretch{1.15}
+\caption{Real GPTCache library against our system (E12): mean $\pm$ 95\% CI over 10 seeds, DriftBench, simulated LLM.}\label{tab:e12}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+System & EX (\%) & Tokens/q & Hit rate (\%) & Wrong reuse (\%)\\\midrule
+NoMemory & 97.2 $\pm$ 0.4 & 501.0 $\pm$ 10.3 & 0.0 & 0.0\\
+GPTCache-style (ours) & 70.1 $\pm$ 5.6 & 286.8 $\pm$ 13.5 & 52.4 $\pm$ 2.2 & 28.7 $\pm$ 5.6\\
+GPTCache (real) @0.7 & 16.3 $\pm$ 6.8 & 99.1 $\pm$ 17.8 & 98.4 $\pm$ 0.3 & 83.7 $\pm$ 6.8\\
+GPTCache (real) @0.8 (default) & 27.8 $\pm$ 6.2 & 109.3 $\pm$ 13.0 & 96.4 $\pm$ 0.4 & 72.1 $\pm$ 6.2\\
+GPTCache (real) @0.9 & 52.0 $\pm$ 5.7 & 142.3 $\pm$ 7.9 & 88.1 $\pm$ 1.0 & 47.7 $\pm$ 5.6\\
+GPTCache (real) @0.95 & 67.7 $\pm$ 4.8 & 198.7 $\pm$ 9.0 & 73.9 $\pm$ 2.0 & 31.5 $\pm$ 4.8\\
+\textbf{Ours} & \textbf{98.7 $\pm$ 0.6} & 155.0 $\pm$ 8.3 & 85.1 $\pm$ 0.4 & 0.8 $\pm$ 0.5\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The real library is \emph{less} safe than our re-implementation: at its default threshold it answers 96.4\% of the queries from cache but only 27.8\% are correct (72.1\% wrong reuse), and even at 0.95 it reaches only 67.7\% EX, still far below Ours (98.7\%) at a higher token cost (199 against 155). The cause is that paraphrase embeddings place structurally different questions close together (for example the same question with a different filter column or aggregate), and that the cache has no mechanism to notice drift. The no-drift control of the library at the default threshold is also poor (23.9\% EX against 98.8\% for Ours), so most of the loss comes from the similarity-only matching itself and not from drift. This strengthens, but does not by itself prove, the claim that similarity-only caches are unsafe for SQL; a tuned embedding model or an added verification step was not tried.
+
+\subsection{Stress scenarios for decay, confidence tiers and quick validation (E13)}\label{sec:e13-results}
+In the default setting the ablation could not separate decay, confidence tiers and quick validation from noise. Experiment E13 (contributed by Vidhirani Netam) therefore re-runs them under four stress scenarios (10 seeds $\times$ 2000 queries, simulated LLM): \emph{slow monitor} (schema polled every 250 queries instead of 10), \emph{noisy feedback} (20\% of the user ratings are wrong), \emph{popularity shift} (question popularity is re-drawn at the midpoint of the run) and \emph{combined} (slow monitor, noisy feedback and popularity shift together). A new optional feedback mode, \emph{Ours+verify}, forces a fresh LLM generation whenever a user rates a reused answer negatively; it is an extension and not the configuration tuned for the main experiments. Table~\ref{tab:e13} gives the results (mean over 10 seeds; the CIs are in \texttt{results/stress/REPORT.md}).
+
+\begin{table}[H]\centering\small\setstretch{1.15}
+\caption{Stress scenarios (E13): EX (\%) / tokens per query / wrong reuse (\%), mean over 10 seeds.}\label{tab:e13}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccccc}
+\toprule
+System & Base & Slow monitor & Noisy feedback & Popularity shift & Combined\\\midrule
+Ours (core) & 98.7 / 155 / 0.8 & 95.6 / 155 / 3.9 & 98.6 / 156 / 1.0 & 98.6 / 168 / 0.8 & 95.5 / 168 / 4.0\\
+$-$ decay & 98.8 / 161 / 0.7 & 95.6 / 161 / 3.9 & 98.8 / 161 / 0.7 & 98.6 / 215 / 0.5 & 95.2 / 212 / 3.9\\
+$-$ confidence tiers & 98.8 / 160 / 0.7 & 97.7 / 160 / 1.8 & 98.5 / 172 / 0.9 & 98.9 / 163 / 0.6 & 97.5 / 174 / 1.9\\
+$-$ quick validation & 98.7 / 155 / 0.8 & 95.6 / 155 / 3.9 & 98.6 / 156 / 1.0 & 98.6 / 168 / 0.8 & 95.5 / 168 / 4.0\\
+StaticTemplate+FB & 97.3 / 158 / 2.2 & 97.3 / 158 / 2.2 & 96.8 / 169 / 2.6 & 97.5 / 161 / 2.0 & 97.1 / 172 / 2.4\\
+Ours+verify & 99.0 / 155 / 0.5 & 97.8 / 156 / 1.7 & 98.6 / 170 / 0.8 & 98.8 / 168 / 0.6 & 97.4 / 181 / 2.0\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Paired by seed (ablation minus Ours core, 95\% CI) the findings are:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Decay saves tokens when popularity shifts.} Removing it adds 47.2 tokens per query [+30.3, +64.1] (about +28\%) under popularity shift and 43.7 [+29.8, +57.6] in the combined scenario, at no significant accuracy change; in the base setting the saving is small (+6.2 tokens [+3.6, +8.7]). Without decay, entries of the old popular questions keep their confidence and crowd out the new ones.
+\item \textbf{The confidence tiers do not help and can hurt.} With a slow monitor, removing the tiers \emph{raises} EX by 2.07 points [+1.21, +2.92] and lowers wrong reuse by 2.07 points; the combined scenario gives the same result (+2.04 points [+1.09, +2.98]). When drift goes unnoticed, the posterior still ranks a stale entry as confident, so the tiers send it to direct reuse, whereas without the tiers more queries reach the LLM. The tiers do save tokens (5--15 tokens per query in the other scenarios, 15.1 [+13.4, +16.7] with noisy feedback), so they trade accuracy under slow monitoring for tokens.
+\item \textbf{Quick validation never changed anything.} The difference is exactly 0.00 in EX, tokens and wrong reuse in every scenario: the sanity check did not fire in any run. It is an implemented component without demonstrated effect.
+\item \textbf{Our core is fragile with a slow monitor.} With polling every 250 queries (and in the combined scenario) StaticTemplate+FB is more accurate than Ours core (97.3\% against 95.6\%, +1.71 points [+0.67, +2.74]; 97.1\% against 95.5\%). The advantage over StaticTemplate+FB in the main experiment therefore depends on timely drift detection.
+\item \textbf{Verification after negative feedback recovers it.} Ours+verify raises EX by 0.30 points [+0.05, +0.54] in the base setting and by 2.12 points [+1.22, +3.03] with the slow monitor, at about the same tokens (+1.0 per query), and is within 0.1 points of the core under noisy feedback. In the combined scenario it reaches 97.4\% (0.3 points above StaticTemplate+FB, a difference within noise) but uses 13.2 tokens more than the core.
+\end{itemize}
+These results replace the earlier statement that decay, the confidence tiers and quick validation have no measurable effect: decay is useful under popularity shift, the tiers are harmful under slow monitoring, and quick validation is inactive. The scenarios are synthetic and use the simulated LLM, and the confidence thresholds were tuned for the default setting, not for the stress scenarios.
+
 \subsection{Figures}
 Figures~\ref{fig:f1}--\ref{fig:f6} show the dynamics over a run: rolling accuracy (Figure~\ref{fig:f1}), cumulative LLM calls (Figure~\ref{fig:f2}), the token--accuracy trade-off (Figure~\ref{fig:f3}), the poll-interval effect (Figure~\ref{fig:f4}), the ablation (Figure~\ref{fig:f5}) and the execution-path shares (Figure~\ref{fig:f6}).
 
@@ -180,17 +229,18 @@ The results separate two concerns that earlier memory systems mix. \emph{Token s
 \item \textbf{Fine-grained invalidation is the main contributor.} Its removal costs 18.3 points of EX, far more than any other component.
 \item \textbf{Drift detection should not rely on user feedback alone.} Feedback-only eviction (StaticTemplate+FB) is good on average but fails on silent unit changes (77.6\% in the drift window).
 \item \textbf{Benign changes should not flush memory.} Fingerprints that ignore added columns and data growth avoid needless LLM calls.
-\item \textbf{Poll frequency trades safety for overhead.} Wrong reuse in the drift window rises with the poll interval.
+\item \textbf{Poll frequency trades safety for overhead.} Wrong reuse in the drift window rises with the poll interval, and with a very slow monitor (every 250 queries) the confidence tiers amplify the damage (E13).
+\item \textbf{Similarity-only caches are unsafe.} The real GPTCache library reaches only 16--68\% EX (31--84\% wrong reuse) depending on its threshold (E12).
 \end{enumerate}
 
 \textbf{Honest caveats.}
 (i)~The 1.5-point EX advantage of Ours over NoMemory is a simulation artefact: simulated LLM errors are independent per call, whereas a reused verified template is correct every time. A real LLM would make correlated errors, so this advantage should not be claimed for real systems.
-(ii)~Decay, confidence tiers and quick validation showed no measurable effect in our workload; we report them as implemented components, not as demonstrated contributions.
+(ii)~In the default setting decay, confidence tiers and quick validation show no significant effect. The stress scenarios of E13 show that decay saves about 28\% of the tokens under a popularity shift, that the confidence tiers \emph{hurt} accuracy by about 2 points when the schema monitor is slow, and that quick validation never fires; the core design is fragile with a slow monitor, where StaticTemplate+FB is more accurate, and only the extension that re-generates after negative feedback (Ours+verify) repairs this. Quick validation and the tiers should not be presented as demonstrated contributions.
 (iii)~The real-LLM run has only 4 seeds $\times$ 250 queries and wide CIs for the baselines; it validates mechanisms (token and latency reductions, drift recovery) rather than giving precise estimates. The real-LLM run on real Spider databases (E11) has only 2 seeds of 60 queries per database; its intervals overlap completely, so it is inconclusive on accuracy.
-(iv)~\emph{StaticTemplate} is our own simplified re-implementation of the idea of typed-slot templates, not the published MEM-SQL system, and results should not be read as a comparison against MEM-SQL.
+(iv)~\emph{StaticTemplate} is our own simplified re-implementation of the idea of typed-slot templates, not the published MEM-SQL system, and results should not be read as a comparison against MEM-SQL. The real GPTCache library (E12) was used with its default, untuned embedding model.
 (v)~The main benchmark database is synthetic SQLite with 76 query skeletons; token counts in the simulated runs use an approximate tokenizer.
 (vi)~On real Spider databases (E9) and BIRD databases (E10), the advantage over StaticTemplate+FB in tokens did not replicate (+2.0\% and +1.8\%); only the accuracy gain on Spider (+2.3 points) did, while on BIRD the accuracy difference (+0.41 points) includes zero; Ours' wrong reuse was higher (2.0\%) than on DriftBench.
 (vii)~The real-LLM run on real databases (E11) has only two seeds with overlapping intervals; only the token and latency savings (about 44\% and 52\% against NoMemory) are supported there, and the wrong reuse of Ours (10.0\%) is higher than that of FullFlush (5.4\%). An initial run was affected by output truncation and a blank-SQL bug; both were fixed and the corrected run is the one reported.
 
 \section{Limitations and Future Directions}
-The main evaluation uses a synthetic database; the Spider experiment (Section~\ref{sec:realdb-results}) and the BIRD experiment (Section~\ref{sec:bird-results}) cover only five and four databases and single-SELECT questions with a simulated LLM, and the real-LLM run on real databases (Section~\ref{sec:e11-results}) is small and inconclusive. The system uses a lexical concept encoder rather than a learned embedding model, covers a single user stream, and evaluates six drift types only. Future work should repeat the study with a real LLM on a larger set of real databases (more BIRD and Spider databases, complex queries, enterprise-style schemas) with more seeds, learned embeddings and multi-user workloads (Section~\ref{sec:future-scope}).
+The main evaluation uses a synthetic database; the Spider experiment (Section~\ref{sec:realdb-results}) and the BIRD experiment (Section~\ref{sec:bird-results}) cover only five and four databases and single-SELECT questions with a simulated LLM, and the real-LLM run on real databases (Section~\ref{sec:e11-results}) is small and inconclusive. The stress scenarios (Section~\ref{sec:e13-results}) are synthetic, and the real GPTCache library was run with untuned defaults (Section~\ref{sec:e12-results}). The system uses a lexical concept encoder rather than a learned embedding model, covers a single user stream, and evaluates six drift types only. Future work should repeat the study with a real LLM on a larger set of real databases (more BIRD and Spider databases, complex queries, enterprise-style schemas) with more seeds, learned embeddings and multi-user workloads (Section~\ref{sec:future-scope}).

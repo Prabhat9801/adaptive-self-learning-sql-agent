@@ -19,9 +19,13 @@ python -m venv .venv
 # E9 (real Spider databases, no API calls; data not committed, see results/realdb/REPORT.md)
 .\.venv\Scripts\python.exe -I experiments\run_realdb.py            # about 3 min
 .\.venv\Scripts\python.exe -I experiments\run_realdb.py --smoke    # 1 DB, 1 seed, 300 queries
+# E12 (real GPTCache library; no API calls; needs: pip install -r requirements-gptcache.txt)
+.\.venv\Scripts\python.exe -I experiments\run_gptcache.py --seeds 0 1 2 3 4 5 6 7 8 9 --n 2000 --workers 6
+# E13 (stress scenarios; no API calls)
+.\.venv\Scripts\python.exe -I experiments\run_stress.py --seeds 0 1 2 3 4 5 6 7 8 9 --n 2000 --workers 6
 cd paper; pdflatex main; bibtex main; pdflatex main; pdflatex main
 \end{lstlisting}
-Options of \texttt{run\_experiments.py}: \texttt{--exp} (E1--E7 or all), \texttt{--n}, \texttt{--seeds}, \texttt{--p-err}, \texttt{--fb-rate}, \texttt{--workers}, \texttt{--quick} (smoke test) and \texttt{--force}; existing results are reused unless \texttt{--force} is given. \texttt{run\_realdb.py} takes \texttt{--seeds} (default 5), \texttt{--n} (default 800), \texttt{--p-err} (default 0.05), \texttt{--smoke} and \texttt{--bench} (\texttt{spider} or \texttt{bird}); \texttt{run\_realdb\_llm.py} takes \texttt{--model}, \texttt{--dbs}, \texttt{--n}, \texttt{--seeds}, \texttt{--cap}, \texttt{--ledger}, \texttt{--dry-run}, \texttt{--smoke} and \texttt{--resume}; it expects the Spider databases in \texttt{data/realdb\_raw/} and the BIRD dev databases in \texttt{data/bird\_raw/} (both git-ignored). To build this thesis: \texttt{cd thesis; pdflatex main; bibtex main; pdflatex main; pdflatex main}.
+Options of \texttt{run\_experiments.py}: \texttt{--exp} (E1--E7 or all), \texttt{--n}, \texttt{--seeds}, \texttt{--p-err}, \texttt{--fb-rate}, \texttt{--workers}, \texttt{--quick} (smoke test) and \texttt{--force}; existing results are reused unless \texttt{--force} is given. \texttt{run\_realdb.py} takes \texttt{--seeds} (default 5), \texttt{--n} (default 800), \texttt{--p-err} (default 0.05), \texttt{--smoke} and \texttt{--bench} (\texttt{spider} or \texttt{bird}); \texttt{run\_realdb\_llm.py} takes \texttt{--model}, \texttt{--dbs}, \texttt{--n}, \texttt{--seeds}, \texttt{--cap}, \texttt{--ledger}, \texttt{--dry-run}, \texttt{--smoke} and \texttt{--resume}; \texttt{run\_gptcache.py} takes \texttt{--seeds}, \texttt{--n}, \texttt{--workers}, \texttt{--embed-only} and \texttt{--report-only}; \texttt{run\_stress.py} takes \texttt{--seeds}, \texttt{--n} and \texttt{--workers}; the real-database runner expects the Spider databases in \texttt{data/realdb\_raw/} and the BIRD dev databases in \texttt{data/bird\_raw/} (both git-ignored). To build this thesis: \texttt{cd thesis; pdflatex main; bibtex main; pdflatex main; pdflatex main}.
 Test seeds are 0--9 and validation seeds 100--102. The real-LLM run reads the key only from the environment variable \texttt{ANTHROPIC\_API\_KEY}, refuses any spend that would take the total of all real-LLM runs above \$5 and writes its spend ledgers to \texttt{results/real/}:
 \begin{lstlisting}[language={},numbers=none]
 $env:ANTHROPIC_API_KEY = "<your key>"   # never commit or share the key
@@ -34,10 +38,11 @@ $env:ANTHROPIC_API_KEY = "<your key>"   # never commit or share the key
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright}p{4cm}X}
 \toprule Path & Content\\\midrule
 src/driftmem/ & Package: vocabulary, DB simulator, workload, NLP, LLM backends, memory, agent, systems, runner\\
-tests/ & Unit and integration tests (26 tests)\\
+tests/ & Unit and integration tests (32 pass, 1 skipped)\\
 experiments/ & Experiment, tuning, figure, table and diagram scripts\\
 results/ & hparams.json, tuning.json, summaries, stats.json, figures, real-LLM logs\\
 results/realdb/ & E9 (Spider) and E10 (BIRD), simulated LLM: REPORT.md, REPORT\_BIRD.md, REPORT\_TABLES*.md, raw*.json, logs\\
+results/gptcache/, results/stress/ & E12 (real GPTCache library) and E13 (stress scenarios): REPORT.md, raw.json\\
 results/real/ & Real-LLM runs: real\_llm*.json (synthetic, 4 seeds), realdb\_llm\_v2.json and realdb\_llm\_v2\_summary.md (E11, corrected run), realdb\_llm.json (initial run, post-mortem in REALDB\_LLM\_ANALYSIS.md), spend ledgers (spend\_realdb\_v2.json), response caches\\
 paper/ & IEEE-format paper (LaTeX), refs.bib, figures, tables\\
 docs/ & Original idea, research plan, literature notes, next steps\\
@@ -57,6 +62,8 @@ Memory capacity & 50 entries (score-based eviction)\\
 Encoder noise $\sigma$ & 0.30\\
 Simulated LLM error rate & 0.05\\
 Raw cache threshold (GPTCache-style) & 0.85\\
+Real GPTCache thresholds (E12) & 0.7, 0.8 (default), 0.9, 0.95\\
+Stress scenarios (E13) & slow monitor $P=250$; 20\% wrong feedback; popularity shift at midpoint\\
 Real LLM & Claude Haiku 5.5, 4 seeds $\times$ 250 queries (synthetic); 2 seeds $\times$ 60 queries per database (Spider, E11); total cap \$5\\\bottomrule
 \end{tabular}
 

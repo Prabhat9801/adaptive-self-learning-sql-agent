@@ -128,6 +128,9 @@ Experiment E10 repeats E9 on databases of the BIRD benchmark~\cite{li2023bird}, 
 \subsection{Real LLM on real databases (E11)}\label{sec:e11-method}
 {\sloppy Experiment E11 runs four systems (NoMemory, StaticTemplate+FB, FullFlush, Ours) with the real model Claude Haiku 5.5 on four Spider dev databases (\texttt{concert\_singer}, \texttt{cre\_Doc\_Template\_Mgt}, \texttt{pets\_1}, \texttt{poker\_player}) with the E9 workload and drift events. The prompt contains the \texttt{CREATE} statements of the current schema (with short notes about drift) and the question; the answer is executed and compared with the gold result (row order is ignored when the gold SQL has no \texttt{ORDER BY}). Because of the budget, only 2 seeds of 60 queries per database were run (a third seed was planned but dropped when the total budget was nearly used), so the confidence intervals are wide. The initial run used an output limit of 300 tokens, which turned out to be too small, and the agent accepted blank SQL as a successful execution (Section~\ref{sec:e11-results}); both were fixed (output limit 700 tokens, blank or truncated SQL treated as a failed generation, new cache and output files with the suffix \texttt{v2}) and the experiment was repeated; the corrected run is the reported result and the initial run is kept as a documented post-mortem. The script (\texttt{experiments/run\_realdb\_llm.py}) reads the key only from the environment, keeps its own spend ledger and cache, and cannot exceed the shared total of 5 US dollars; the initial run cost about 1.6 US dollars and the corrected run about 0.4 US dollars. The total real-LLM spend of the project was about 4.6 of 5 US dollars.\par}
 
+\subsection{Real GPTCache library and stress scenarios (E12, E13)}\label{sec:e12-method}
+Experiments E12 and E13 were contributed by Vidhirani Netam and use DriftBench with the simulated LLM (10 seeds $\times$ 2000 queries, error rate 0.05, feedback rate 0.2). In E12 our character-trigram cache is complemented by the real \texttt{gptcache} library (version 0.1.44) with its default pipeline (Onnx \texttt{paraphrase-albert} embeddings, sqlite and faiss storage, \texttt{SearchDistanceEvaluation}); the cache maps a question to its SQL via \texttt{get()} and \texttt{put()}, has no invalidation, and was run at similarity thresholds 0.7, 0.8 (library default), 0.9 and 0.95 (code: \texttt{src/driftmem/gptcache\_real.py}, \texttt{experiments/run\_gptcache.py}). The library and its embedding model were not tuned. In E13 the ablations ``without decay'', ``without confidence tiers'' and ``without quick validation'', StaticTemplate+FB and the extension \emph{Ours+verify} (a thumbs-down marks the entry suspect and forces a fresh LLM generation) are run in five scenarios: the base setting, a slow monitor (poll every 250 queries), noisy feedback (20\% wrong ratings), a popularity shift (question popularity re-drawn at the midpoint; \texttt{make\_workload(..., shift\_at)}) and all three combined (\texttt{experiments/run\_stress.py}). Differences are paired by seed.
+
 \subsection{Compared systems}
 Table~\ref{tab:systems} lists the systems. All memory systems have capacity 50.
 
@@ -161,7 +164,7 @@ Test seeds 0--9 are used for the main comparison and ablations, and seeds 0--4 f
 The thresholds and polling interval were selected on validation seeds 100--102, never on test seeds. The grid $\theta_\mathrm{hi}\in\{0.7,0.8,0.9\}$, $\theta_\mathrm{lo}\in\{0.45,0.55,0.65\}$, $P\in\{5,10,25\}$ was evaluated; among configurations whose mean accuracy was within 0.5 percentage points of the best, the one with the fewest tokens per query was chosen. The selected values are $\theta_\mathrm{hi}=0.70$, $\theta_\mathrm{lo}=0.55$, $P=10$.
 
 \subsection{Experiments}
-The experiment set comprises a main comparison, ablations of each component, a polling-interval sweep, similarity-threshold sweeps of the cache baselines, a per-drift-type analysis, a no-drift control (what the safety machinery costs when nothing changes), sensitivity to encoder noise and to LLM error rate, the real-LLM validation, and the drift experiment on real Spider databases (E9). Results are presented in Chapter~\ref{ch:result}, and Section~\ref{sec:impl} describes how the experiments were implemented and run.
+The experiment set comprises a main comparison, ablations of each component, a polling-interval sweep, similarity-threshold sweeps of the cache baselines, a per-drift-type analysis, a no-drift control (what the safety machinery costs when nothing changes), sensitivity to encoder noise and to LLM error rate, the real-LLM validation, the drift experiment on real Spider databases (E9), BIRD (E10), the real LLM on real databases (E11), the real GPTCache library (E12) and stress scenarios (E13). Results are presented in Chapter~\ref{ch:result}, and Section~\ref{sec:impl} describes how the experiments were implemented and run.
 
 \section{Implementation}\label{sec:impl}
 This section describes the environment in which the system was developed, how the code is organised and how it was tested.
@@ -236,7 +239,7 @@ python -m venv .venv
 {\sloppy (\texttt{--exp E1 E2 \dots} runs a subset, and \texttt{--quick} is a small smoke test.) The real-LLM validation additionally requires an API key in the environment variable \texttt{ANTHROPIC\_API\_KEY}; the scripts refuse any spend that would take the total of all real-LLM runs above 5 US dollars. E10 is started with \texttt{run\_realdb.py --bench bird}.\par}
 
 \subsection{Testing and Validation}
-Testing is automated with pytest; 26 tests pass (Table~\ref{tab:tests}). Seven tests in \texttt{test\_core.py} check the core logic, four in \texttt{test\_real\_backend.py} check the real-LLM backend without network access, seven in \texttt{test\_realdb.py} check the real-database experiment (gold-SQL rewriting under drift, silent drift on real data, fingerprints, skeleton round trip, workload composition and the agent with a custom parser), and five in \texttt{test\_realdb\_llm.py} check the real-LLM runner on real databases with a mock transport (no network, no cost). Three further tests in \texttt{test\_blank\_sql.py} cover the fix found by the E11 post-mortem: blank, whitespace-only or truncated generated SQL is a failed generation, is never stored in memory and is never counted as a successful zero-row execution.
+Testing is automated with pytest; 32 tests pass and one is skipped when the optional \texttt{gptcache} library is not installed (Table~\ref{tab:tests}). Seven tests in \texttt{test\_core.py} check the core logic, four in \texttt{test\_real\_backend.py} check the real-LLM backend without network access, seven in \texttt{test\_realdb.py} check the real-database experiment (gold-SQL rewriting under drift, silent drift on real data, fingerprints, skeleton round trip, workload composition and the agent with a custom parser), and five in \texttt{test\_realdb\_llm.py} check the real-LLM runner on real databases with a mock transport (no network, no cost). The remaining tests (\texttt{test\_extra.py} and \texttt{test\_gptcache\_stress.py}) cover additional core checks, the \texttt{verify} feedback mode, the popularity-shift workload and the real-GPTCache wrapper (skipped without the library). Three further tests in \texttt{test\_blank\_sql.py} cover the fix found by the E11 post-mortem: blank, whitespace-only or truncated generated SQL is a failed generation, is never stored in memory and is never counted as a successful zero-row execution.
 
 \begin{table}[htbp]
 \centering
@@ -260,6 +263,7 @@ Budget cap & Calls are refused once the cap would be exceeded\\
 Missing key refused & Backend refuses to start without the environment variable\\
 Real-database tests (7) & Rewritten gold SQL keeps its logical answers under drift; stale SQL is silently wrong; fingerprints detect each drift type; agent runs with a custom parser\\
 Real-LLM runner tests (5) and blank-SQL tests (3) & Runner works with a mock transport, spend cap and cache behave; blank or truncated SQL is never stored or reused\\
+Extra, verify-mode, popularity-shift and GPTCache-wrapper tests & Additional core checks; thumbs-down forces re-generation in verify mode; shifted workload is valid; real-GPTCache wrapper runs (skipped without the library)\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -306,7 +310,7 @@ Python 3.10 & Implementation language for the agent, memory and experiments\\
 SQLite & Relational database used for the benchmark and for execution-based checking\\
 NumPy & Embedding vectors, statistics and bootstrap resampling\\
 Matplotlib & Figures and diagrams\\
-pytest & Unit tests (26 tests)\\
+pytest & Unit tests (32 pass, 1 skipped)\\
 Anthropic Messages API & Real-LLM validation (Claude Haiku 5.5) with a spending ledger\\
 \LaTeX{} / MiKTeX, BibTeX & Research paper and this report\\
 Git / GitHub & Version control and public repository\\
@@ -351,15 +355,15 @@ Phase & Activity & Period\\
 \begin{itemize}
   \item A working \texttt{driftmem} package with typed-slot templates, column-level fingerprints, dependency-based invalidation, confidence with decay and feedback, and a three-tier decision engine.
   \item \textbf{DriftBench}, a generator of repeated-query workloads with benign, loud and silent drift on a synthetic SQLite database, later extended to real Spider and BIRD databases.
-  \item Seven simulated experiments (ten seeds for the main comparison and ablations, five for the others) and four experiments on real data or a real LLM (E8 real LLM on the synthetic benchmark; E9 Spider and E10 BIRD with a simulated LLM; E11 real LLM on Spider). With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
-  \item A test suite of 26 passing tests, a public GitHub repository and a 12-page IEEE-format conference-style paper.
+  \item Seven simulated experiments (ten seeds for the main comparison and ablations, five for the others), two robustness experiments (E12 real GPTCache library, E13 stress scenarios) and four experiments on real data or a real LLM (E8 real LLM on the synthetic benchmark; E9 Spider and E10 BIRD with a simulated LLM; E11 real LLM on Spider). With the simulated LLM the proposed agent reached 98.7\% execution accuracy with 69\% fewer tokens than no memory and a wrong-reuse rate of 0.83\%. Removing fine-grained invalidation dropped accuracy to 80.4\%.
+  \item A test suite of 32 passing tests (one optional test skipped), a public GitHub repository and a 12-page IEEE-format conference-style paper.
 \end{itemize}
 
 \subsection{Author Contributions}
 The individual contributions of the team members are to be completed by the team before submission.
 \begin{itemize}
   \item \textbf{Prabhat Kumar Singh:} [..]
-  \item \textbf{Vidhirani Netam:} [..]
+  \item \textbf{Vidhirani Netam:} contributed the real-GPTCache baseline (E12) and the stress scenarios with the verify extension (E13), including their code, tests and reports; [other contributions to be added].
   \item \textbf{Suman Kumar:} [..]
 \end{itemize}
 
