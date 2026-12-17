@@ -1,17 +1,17 @@
 \begin{table}[t]
 \centering
 \small
-\caption{Real-LLM evaluation (claude-haiku-5-5, 250 queries $\times$ 3 seeds; mean $\pm$ 95\% CI). Only SQL generation is sent to the model; latency is wall-clock time per call (cached calls replay the original latency).}
+\caption{Real-LLM evaluation (claude-haiku-5-5, 250 queries $\times$ 4 seeds; mean $\pm$ 95\% CI). Only SQL generation is sent to the model; latency is wall-clock time per call (cached calls replay the original latency).}
 \label{tab:real}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrrrr}
 \toprule
 System & EX (\%) & Tokens/q & SQL-LLM calls/q & Wrong reuse/q (\%) & Latency (s/q) \\
 \midrule
-NoMemory & 99.5 $\pm$ 0.6 & 728 $\pm$ 34 & 1.00 $\pm$ 0.00 & 0.0 $\pm$ 0.0 & 2.67 $\pm$ 0.77 \\
-StaticTemplate+FB & 88.1 $\pm$ 17.8 & 202 $\pm$ 32 & 0.29 $\pm$ 0.04 & 11.6 $\pm$ 17.5 & 0.41 $\pm$ 0.14 \\
-FullFlush & 99.6 $\pm$ 1.0 & 385 $\pm$ 85 & 0.54 $\pm$ 0.12 & 0.1 $\pm$ 0.6 & 0.77 $\pm$ 0.34 \\
-Ours & 99.2 $\pm$ 1.0 & 230 $\pm$ 51 & 0.32 $\pm$ 0.08 & 0.5 $\pm$ 0.6 & 0.46 $\pm$ 0.22 \\
+NoMemory & 99.0 $\pm$ 1.5 & 731 $\pm$ 21 & 1.00 $\pm$ 0.00 & 0.0 $\pm$ 0.0 & 2.74 $\pm$ 0.45 \\
+StaticTemplate+FB & 88.8 $\pm$ 9.6 & 196 $\pm$ 25 & 0.28 $\pm$ 0.03 & 11.0 $\pm$ 9.3 & 0.40 $\pm$ 0.08 \\
+FullFlush & 99.6 $\pm$ 0.5 & 385 $\pm$ 44 & 0.54 $\pm$ 0.07 & 0.1 $\pm$ 0.3 & 0.78 $\pm$ 0.18 \\
+Ours & 99.4 $\pm$ 0.8 & 221 $\pm$ 38 & 0.31 $\pm$ 0.05 & 0.4 $\pm$ 0.5 & 0.45 $\pm$ 0.12 \\
 \bottomrule
 \end{tabular}}
 \end{table}

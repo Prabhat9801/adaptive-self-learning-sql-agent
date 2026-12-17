@@ -1,0 +1,105 @@
+﻿seed=0 concert_singer       NoMemory           EX=0.583 tok=966 wrong_reuse/q=0.000 lat=3.86s spent=$0.227 (100s)
+seed=0 concert_singer       StaticTemplate+FB  EX=0.733 tok=604 wrong_reuse/q=0.067 lat=1.24s spent=$0.227 (1s)
+seed=0 concert_singer       FullFlush          EX=0.600 tok=807 wrong_reuse/q=0.100 lat=1.73s spent=$0.227 (1s)
+seed=0 concert_singer       Ours               EX=0.733 tok=656 wrong_reuse/q=0.033 lat=1.35s spent=$0.227 (0s)
+seed=0 pets_1               NoMemory           EX=0.583 tok=844 wrong_reuse/q=0.000 lat=3.08s spent=$0.406 (83s)
+seed=0 pets_1               StaticTemplate+FB  EX=0.567 tok=321 wrong_reuse/q=0.250 lat=0.71s spent=$0.406 (2s)
+seed=0 pets_1               FullFlush          EX=0.583 tok=543 wrong_reuse/q=0.133 lat=1.13s spent=$0.406 (1s)
+seed=0 pets_1               Ours               EX=0.567 tok=364 wrong_reuse/q=0.217 lat=0.78s spent=$0.406 (1s)
+seed=0 poker_player         NoMemory           EX=1.000 tok=652 wrong_reuse/q=0.000 lat=3.09s spent=$0.571 (87s)
+seed=0 poker_player         StaticTemplate+FB  EX=0.883 tok=304 wrong_reuse/q=0.117 lat=0.75s spent=$0.571 (0s)
+seed=0 poker_player         FullFlush          EX=0.983 tok=489 wrong_reuse/q=0.017 lat=1.22s spent=$0.571 (0s)
+seed=0 poker_player         Ours               EX=0.983 tok=329 wrong_reuse/q=0.017 lat=0.82s spent=$0.571 (1s)
+seed=0 cre_Doc_Template_Mgt NoMemory           EX=0.850 tok=1274 wrong_reuse/q=0.000 lat=3.45s spent=$0.873 (100s)
+seed=0 cre_Doc_Template_Mgt StaticTemplate+FB  EX=0.750 tok=670 wrong_reuse/q=0.150 lat=0.94s spent=$0.873 (2s)
+seed=0 cre_Doc_Template_Mgt FullFlush          EX=0.850 tok=1150 wrong_reuse/q=0.000 lat=1.66s spent=$0.873 (3s)
+seed=0 cre_Doc_Template_Mgt Ours               EX=0.817 tok=783 wrong_reuse/q=0.083 lat=1.18s spent=$0.873 (5s)
+seed=1 concert_singer       NoMemory           EX=0.433 tok=992 wrong_reuse/q=0.000 lat=3.19s spent=$1.035 (65s)
+seed=1 concert_singer       StaticTemplate+FB  EX=0.517 tok=501 wrong_reuse/q=0.267 lat=1.06s spent=$1.035 (1s)
+seed=1 concert_singer       FullFlush          EX=0.450 tok=733 wrong_reuse/q=0.167 lat=1.57s spent=$1.035 (0s)
+seed=1 concert_singer       Ours               EX=0.517 tok=536 wrong_reuse/q=0.233 lat=1.13s spent=$1.035 (0s)
+seed=1 pets_1               NoMemory           EX=0.717 tok=833 wrong_reuse/q=0.000 lat=2.89s spent=$1.179 (70s)
+seed=1 pets_1               StaticTemplate+FB  EX=0.667 tok=410 wrong_reuse/q=0.183 lat=0.86s spent=$1.179 (0s)
+seed=1 pets_1               FullFlush          EX=0.717 tok=615 wrong_reuse/q=0.033 lat=1.31s spent=$1.179 (1s)
+seed=1 pets_1               Ours               EX=0.717 tok=452 wrong_reuse/q=0.133 lat=0.94s spent=$1.179 (0s)
+seed=1 poker_player         NoMemory           EX=1.000 tok=651 wrong_reuse/q=0.000 lat=2.81s spent=$1.309 (68s)
+seed=1 poker_player         StaticTemplate+FB  EX=0.950 tok=353 wrong_reuse/q=0.050 lat=0.95s spent=$1.309 (0s)
+seed=1 poker_player         FullFlush          EX=0.983 tok=465 wrong_reuse/q=0.017 lat=1.23s spent=$1.309 (1s)
+seed=1 poker_player         Ours               EX=0.983 tok=397 wrong_reuse/q=0.017 lat=1.06s spent=$1.309 (1s)
+./.venv/Scripts/python.exe : Traceback (most recent call last):
+At line:3 char:1
++ ./.venv/Scripts/python.exe -I experiments/run_realdb_llm.py --dbs con ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 1348, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1276, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1322, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1271, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1031, in _send_output
+    self.send(msg)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 969, in send
+    self.connect()
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 1441, in connect
+    super().connect()
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\http\client.py", line 940, in connect
+    self.sock = self._create_connection(
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\socket.py", line 845, in create_connection
+    raise err
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\socket.py", line 833, in create_connection
+    sock.connect(sa)
+ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prabh\Desktop\Minor Project\experiments\run_realdb_llm.py", line 259, in <module>
+    main()
+  File "C:\Users\prabh\Desktop\Minor Project\experiments\run_realdb_llm.py", line 233, in main
+    _, summ, extra = run_real_system(systems[name], spec, seed, n, 0.0, fb_rate=0.2,
+  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\realdb.py", line 640, in run_real_system
+    rec, rows = agent.step(t, q, db, llm)
+  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\agent.py", line 208, in step
+    r = llm.generate_sql(q.text, db.schema_doc())
+  File "C:\Users\prabh\Desktop\Minor Project\experiments\run_realdb_llm.py", line 69, in generate_sql
+    return self.backend.generate_sql(question, prompt_doc(self.db))
+  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\llm_real.py", line 120, in generate_sql
+    resp = self._transport({"model": self.model, "max_tokens": self.max_tokens,
+  File "C:\Users\prabh\Desktop\Minor Project\src\driftmem\llm_real.py", line 103, in _http
+    return json.load(urllib.request.urlopen(req, timeout=60))
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 519, in open
+    response = self._open(req, data)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 496, in _call_chain
+    result = func(*args)
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 1391, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python310\lib\urllib\request.py", line 1351, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10053] An established connection was aborted by the software in your 
+host machine>
+seed=1 cre_Doc_Template_Mgt NoMemory           EX=0.717 tok=1299 wrong_reuse/q=0.000 lat=2.45s spent=$1.606 (12s)
+seed=1 cre_Doc_Template_Mgt StaticTemplate+FB  EX=0.683 tok=955 wrong_reuse/q=0.050 lat=1.76s spent=$1.606 (2s)
+seed=1 cre_Doc_Template_Mgt FullFlush          EX=0.717 tok=1133 wrong_reuse/q=0.000 lat=2.02s spent=$1.606 (1s)
+seed=1 cre_Doc_Template_Mgt Ours               EX=0.700 tok=1005 wrong_reuse/q=0.017 lat=1.84s spent=$1.606 (2s)
+# E11: real LLM (claude-haiku-5-5) on real Spider databases
+databases=['concert_singer', 'cre_Doc_Template_Mgt', 'pets_1', 'poker_player'], seeds=[0, 1], n=60, est. spend $1.6061
+
+| System | EX (%) | Tokens/q | SQL-LLM calls/q | Wrong reuse/q (%) | Latency (s/q) |
+|---|---|---|---|---|---|
+| NoMemory | 73.5 � 23.8 | 939 � 62 | 1.00 � 0.00 | 0.0 � 0.0 | 3.10 � 3.39 |
+| StaticTemplate+FB | 71.9 � 18.5 | 515 � 508 | 0.54 � 0.34 | 14.2 � 5.3 | 1.03 � 1.59 |
+| FullFlush | 73.5 � 23.8 | 742 � 71 | 0.77 � 0.21 | 5.8 � 5.3 | 1.48 � 0.62 |
+| Ours | 75.2 � 29.1 | 565 � 408 | 0.59 � 0.29 | 9.4 � 7.9 | 1.14 � 1.35 |
+
+Tokens saved vs NoMemory: StaticTemplate+FB: 45.2%, FullFlush: 21.0%, Ours: 39.8%
+Latency reduction vs NoMemory: StaticTemplate+FB: 66.7%, FullFlush: 52.2%, Ours: 63.4%
+total estimated spend of this ledger: $1.606 (cap $2.10; other ledgers $2.625)

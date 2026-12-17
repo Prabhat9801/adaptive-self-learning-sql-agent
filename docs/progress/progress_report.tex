@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{mathptmx}
+\usepackage[margin=2cm,top=2.6cm]{geometry}
+\usepackage{booktabs,array,xcolor,graphicx,fancyhdr,enumitem,tabularx,colortbl}
+\usepackage[hidelinks]{hyperref}
+\definecolor{acc}{HTML}{1F4E79}\definecolor{lt}{HTML}{E8F0F8}\definecolor{ok}{HTML}{2E7D32}\definecolor{todo}{HTML}{B26A00}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{34pt}
+\fancyhead[L]{\includegraphics[height=0.9cm]{csvtu_logo.png}}
+\fancyhead[R]{\small\textbf{Minor Project -- Progress Report}\\\small Dept.\ of CSE, UTD, CSVTU Bhilai}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\sect}[1]{\vspace{4pt}{\large\bfseries\color{acc}#1}\\[-6pt]{\color{acc}\rule{\textwidth}{0.8pt}}\vspace{-2pt}}
+\newcommand{\done}{\textcolor{ok}{\textbf{Done}}}\newcommand{\todo}{\textcolor{todo}{\textbf{Pending}}}
+\renewcommand{\arraystretch}{1.2}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{acc} Adaptive Self-Learning SQL Agent:\\ Reducing Token Consumption and Latency through\\ Drift-Aware Continuous Learning}\\[6pt]
+{\large Minor Project -- Progress Summary}\\[4pt]
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}lX@{}}
+Students: & Prabhat Kumar Singh (Roll 300012723042), Vidhirani Netam (300012723071), Suman Kumar (300012723065)\\
+Guide: & Dr.\ J.\ P.\ Patra, Associate Professor, Dept.\ of CSE, UTD, CSVTU Bhilai\\
+Code: & \url{https://github.com/Prabhat9801/adaptive-self-learning-sql-agent}
+\end{tabularx}
+\end{center}
+
+\sect{1. Problem and idea in one minute}
+LLM-based SQL agents solve every question from scratch, which is slow and expensive (tokens, latency, money). Existing work (GPTCache, MeanCache, AgentSM, MEM-SQL) lets an agent \emph{remember} earlier answers. But databases change: a column is renamed, a unit changes from rupees to paise, category codes are recoded. A memory that never forgets then returns \textbf{stale SQL}, and the dangerous case is \emph{silent}: the query still runs but the answer is wrong.
+
+\textbf{Our idea:} a drift-aware memory. It stores verified SQL as typed-slot templates together with the columns each one depends on, fingerprints every column, and when a column changes it invalidates \emph{only} the entries that depend on it. The closest paper (MEM-SQL) states that it is evaluated with static memory and does not model schema drift; this is the gap we fill.
+
+\sect{2. What has been done}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}Xr@{}}
+\rowcolor{lt}\textbf{Work item} & \textbf{Details} & \textbf{Status}\\
+Literature review & 16 papers read and verified against arXiv/ACL pages; research gap identified & \done\\
+Method design & Typed-slot templates, structural gate, Beta-confidence, 3-tier decision, column fingerprints, dependency-based invalidation, decay, feedback & \done\\
+Implementation & Python package \texttt{driftmem}, 26 automated tests passing & \done\\
+Benchmark (DriftBench) & Synthetic DB + workload with benign, loud and silent drift events & \done\\
+Experiments (synthetic) & 7 systems $\times$ 10 seeds $\times$ 2000 queries; ablations; sweeps; statistics & \done\\
+Real LLM check & Claude Haiku 5.5, 4 seeds $\times$ 250 queries (synthetic benchmark) & \done\\
+Real databases: Spider (E9), BIRD (E10) & 5 Spider and 4 BIRD databases, drift injected on real schemas, simulated LLM & \done\\
+Real LLM on real databases (E11) & Claude Haiku 5.5 on 4 Spider databases; corrected re-run, small (2 seeds $\times$ 60 queries), inconclusive on accuracy & \done (small)\\
+Thesis (CSVTU format) & 5 chapters, 79 pages, references, appendices & \done\\
+Research paper & Writing started: first full draft (IEEE format) prepared; under supervisor review before any submission & In progress\\
+\end{tabularx}
+
+\sect{3. How the system works (short)}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item Parse the question; replace literal values by typed slots; build a structural signature.
+\item Look up matching templates; compute confidence = similarity $\times$ Beta-posterior of past successes.
+\item High confidence $\rightarrow$ reuse directly; medium $\rightarrow$ reuse after a quick check (EXPLAIN, empty-result test); low $\rightarrow$ call the LLM.
+\item Every 10 queries, re-fingerprint columns (type, magnitude, value-set hash); invalidate only entries that depend on a changed column.
+\item User feedback updates confidence or evicts the entry.
+\end{enumerate}
+
+\sect{4. Evaluation setup and metrics}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}X@{}}
+\rowcolor{lt}\textbf{Metric} & \textbf{Meaning}\\
+Execution accuracy (EX) & Result of the agent's SQL equals the result of the gold SQL on the current schema\\
+Tokens per query & LLM input + output tokens (0 when answered from memory)\\
+Latency & Modelled (simulated) or measured (real LLM) time per query\\
+Wrong-reuse rate & Fraction of queries answered with a wrong SQL reused from memory (key safety metric)\\
+Statistics & Mean $\pm$ 95\% CI over seeds; paired bootstrap (10,000 resamples); tuning and test seeds kept separate\\
+\end{tabularx}
+
+Baselines: NoMemory, GPTCache-style (embedding similarity), StaticTemplate, StaticTemplate+Feedback, FullFlush (flush memory on any schema change). Drift events: add column, data growth (benign); rename column/table (loud); unit change $\times$100, value recode (silent).
+
+\sect{5. Results}
+\textbf{(a) Main experiment -- synthetic DriftBench, simulated LLM, 10 seeds $\times$ 2000 queries}\\[2pt]
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\rowcolor{lt}\textbf{System} & \textbf{EX (\%)} & \textbf{Tokens/query} & \textbf{Wrong reuse (\%)}\\
+NoMemory & 97.2 & 501 & 0\\
+GPTCache-style & 70.1 & 287 & 28.7\\
+StaticTemplate & 82.4 & 157 & 17.1\\
+StaticTemplate + feedback & 97.3 & 158 & 2.2\\
+FullFlush & 97.6 & 184 & 1.7\\
+\textbf{Ours} & \textbf{98.7 $\pm$ 0.6} & \textbf{155 (69\% fewer than NoMemory)} & \textbf{0.83}\\
+Ours + response templates & -- & 91 (about 82\% fewer) & --\\
+\end{tabularx}
+
+Paired bootstrap: Ours vs.\ FullFlush: $+$1.04 pp accuracy, 15.7\% fewer tokens; vs.\ StaticTemplate+FB: $+$1.33 pp accuracy, 2.1\% fewer tokens.
+
+\textbf{(b) Ablation} -- removing fine-grained invalidation drops EX to 80.4\% (decisive component); removing the structural gate 93.3\%; removing feedback 97.9\%. Decay, confidence tiers and quick validation showed no measurable effect.
+
+\textbf{(c) Polling interval} -- drift-window wrong reuse grows from 1.4\% (check every query) to 10.8\% (every 100 queries or more).
+
+\textbf{(d) Real LLM validation} (Claude Haiku 5.5, 4 seeds $\times$ 250 queries, synthetic benchmark; cost about \$2.6)\\[2pt]
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\rowcolor{lt}\textbf{System} & \textbf{EX (\%)} & \textbf{Tokens/q} & \textbf{Latency (s)} & \textbf{Wrong reuse (\%)}\\
+NoMemory & 99.0 $\pm$ 1.5 & 731 & 2.74 & 0\\
+StaticTemplate + feedback & 88.8 $\pm$ 9.6 & 196 & 0.40 & 11.0\\
+FullFlush & 99.6 $\pm$ 0.5 & 385 & 0.78 & 0.1\\
+\textbf{Ours} & \textbf{99.4 $\pm$ 0.8} & \textbf{221 ($-$69.8\%)} & \textbf{0.45 ($-$83.4\%)} & \textbf{0.4}\\
+\end{tabularx}
+
+\textbf{(e) Real databases -- 5 Spider databases, simulated LLM, 5 seeds $\times$ 800 queries}\\[2pt]
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\rowcolor{lt}\textbf{System} & \textbf{EX (\%)} & \textbf{Tokens/query} & \textbf{Wrong reuse (\%)}\\
+NoMemory & 97.2 & 533 & 0\\
+GPTCache-style & 66.7 & 216 & 39.4\\
+StaticTemplate & 83.7 & 195 & 18.0\\
+StaticTemplate + feedback & 95.5 & 199 & 4.6\\
+FullFlush & 96.7 & 261 & 3.5\\
+\textbf{Ours} & \textbf{97.8} & \textbf{203 (about 60\% fewer)} & \textbf{2.0}\\
+\end{tabularx}
+
+What replicates on real schemas: similarity-only caching is unsafe (39\% wrong); drift-unaware templates lose about 14 pp; Ours keeps NoMemory-level accuracy at about 60\% fewer tokens and uses 19\% fewer tokens than FullFlush. What does \emph{not} replicate: the small token advantage over StaticTemplate+feedback (here Ours uses about 2\% more tokens); the benefit over that baseline is $+$2.3 pp accuracy [CI 1.2, 3.3].
+
+\textbf{(f) Real BIRD databases (E10) -- 4 BIRD dev databases, simulated LLM, 5 seeds $\times$ 800 queries}\\[2pt]
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\rowcolor{lt}\textbf{System} & \textbf{EX (\%)} & \textbf{Tokens/query} & \textbf{Wrong reuse (\%)}\\
+NoMemory & 95.4 & 1446 & 0\\
+GPTCache-style & 66.7 & 742 & 52.4\\
+StaticTemplate & 93.5 & 695 & 8.1\\
+StaticTemplate + feedback & 96.6 & 702 & 2.8\\
+FullFlush & 94.9 & 857 & 5.4\\
+\textbf{Ours} & \textbf{97.1} & \textbf{720 (about 52\% fewer than NoMemory)} & \textbf{2.0}\\
+\end{tabularx}
+
+Same pattern as Spider: similarity-only caching is unsafe (52\% wrong), Ours uses about 17\% fewer tokens than FullFlush; versus StaticTemplate+feedback the accuracy difference is $+$0.41 pp (interval includes 0) and Ours uses about 1.8\% more tokens.
+
+\textbf{(g) Real LLM on real databases (E11, corrected run) -- Claude Haiku 5.5, 4 Spider databases, only 2 seeds $\times$ 60 queries per database}\\[2pt]
+\begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}
+\rowcolor{lt}\textbf{System} & \textbf{EX str.} & \textbf{EX len.} & \textbf{Tokens/q} & \textbf{Wrong reuse (\%) s/l} & \textbf{Latency (s)}\\
+NoMemory & 82.5 & 90.4 & 954 & 0 / 0 & 2.20\\
+StaticTemplate + feedback & 78.3 & 85.8 & 493 & 14.2 / 10.0 & 0.99\\
+FullFlush & 81.9 & 89.6 & 751 & 5.4 / 3.5 & 1.50\\
+\textbf{Ours} & 82.3 & 90.2 & \textbf{532 ($-$44.3\%)} & 10.0 / 5.8 & \textbf{1.07 ($-$51.6\%)}\\
+\end{tabularx}
+
+\textbf{Inconclusive on accuracy.} The first E11 run was affected by a harness problem (14\% of NoMemory answers cut off at a 300-token limit; blank SQL stored as a zero-row success). Both were fixed (700-token limit, blank SQL treated as failure) and the run was repeated: accuracy is now about 82\% strict / 90\% lenient for all memory-free and memory systems alike, with very wide confidence intervals (2 seeds). Ours keeps the cost saving (44\% fewer tokens, 52\% lower latency) but its wrong-reuse (10.0\%) is higher than FullFlush (5.4\%), mostly because wrong SQL generated by the model is stored and reused. No accuracy claim is made from E11.
+
+\begin{center}
+\includegraphics[width=0.48\textwidth]{F3_pareto_tokens_vs_accuracy.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{F5_ablation.pdf}\\
+{\small Left: accuracy versus tokens (higher and further left is better). Right: ablation of components.}
+\end{center}
+
+\sect{6. Honest limitations}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item Most experiments use a \emph{simulated} LLM; the real-LLM runs are small (4 seeds on the synthetic benchmark; 2 seeds of 60 queries on real databases) with wide confidence intervals, and the real-LLM run on real databases is inconclusive on accuracy. Total real-LLM spend about \$4.2 of a \$5 limit.
+\item Baselines are our own simplified re-implementations; no direct comparison with the original MEM-SQL or AgentSM code.
+\item Spider and BIRD experiments cover single-SELECT questions only (BIRD: 4 of 11 dev databases, 42\% of questions usable) and use a simulated LLM; complex SQL is future work.
+\item Our token advantage over a feedback-only template memory did not replicate on real databases (about 2\% more tokens on Spider and BIRD); the benefit there is small and lies in accuracy and safety (on BIRD the accuracy gain is not significant).
+\end{itemize}
+
+\sect{7. Next steps}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}X@{}}
+\rowcolor{lt}\textbf{Task} & \textbf{Plan}\\
+Larger real-LLM run on real databases & More seeds and databases (needs additional API budget) to settle E11\\
+Complex queries & Multi-table, nested SQL; more BIRD and Spider databases\\
+Research paper & Writing has started; first draft is under supervisor review; venue to be chosen with the guide\\
+Thesis & Fill remaining placeholders, plagiarism check, final supervisor review\\
+\end{tabularx}
+\end{document}

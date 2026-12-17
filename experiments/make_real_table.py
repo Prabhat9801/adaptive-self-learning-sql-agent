@@ -1,11 +1,11 @@
-"""Summarise the real-LLM run (results/real/real_llm.json) into a LaTeX table and a Markdown note."""
+"""Summarise the real-LLM runs (results/real/real_llm*.json, merged; seeds de-duplicated) into a LaTeX table and a Markdown note."""
 import json
 import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776}   # t critical, df = n-1
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}   # t critical, df = n-1
 
 
 def mean_ci(xs):
@@ -17,8 +17,19 @@ def mean_ci(xs):
     return m, T975.get(n - 1, 1.96) * sd / math.sqrt(n)
 
 
-d = json.loads((ROOT / "results" / "real" / "real_llm.json").read_text())
-meta = d["meta"]
+files = sorted(p for p in (ROOT / "results" / "real").glob("real_llm*.json") if "smoke" not in p.name)
+d = {"runs": []}
+metas, seen = [], set()
+for f in files:                       # real_llm.json first (seeds 0-2), then any extra-seed files
+    part = json.loads(f.read_text())
+    metas.append(part["meta"])
+    for r in part["runs"]:
+        if (r["system"], r["seed"]) not in seen:
+            seen.add((r["system"], r["seed"]))
+            d["runs"].append(r)
+meta = dict(metas[0])
+meta["seeds"] = sorted({r["seed"] for r in d["runs"]})
+meta["spend_usd_est"] = round(sum(m["spend_usd_est"] for m in metas), 4)
 by = {}
 for r in d["runs"]:
     by.setdefault(r["system"], []).append(r["summary"])

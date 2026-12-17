@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{E11: real LLM (claude-haiku-5-5) on four real Spider databases, only 2 seeds $\times$ 60 queries per database (mean $\pm$ 95\% CI over seeds; intervals are very wide). Strict = result equality; lenient ignores row order, column order, duplicates and float rounding. Corrected run (output limit 700 tokens; blank or truncated SQL counted as a failure). Small stress test, inconclusive on accuracy.}
+\label{tab:realdb_llm}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+System & EX strict (\%) & EX lenient (\%) & Tokens/q & Wrong reuse strict (\%) & Wrong reuse lenient (\%) & Latency (s/q) \\
+\midrule
+NoMemory & 82.5 $\pm$ 10.6 & 90.4 $\pm$ 31.8 & 954 $\pm$ 74 & 0.0 & 0.0 & 2.20 $\pm$ 0.96 \\
+StaticTemplate+FB & 78.3 $\pm$ 5.3 & 85.8 $\pm$ 26.5 & 493 $\pm$ 310 & 14.2 $\pm$ 5.3 & 10.0 $\pm$ 21.2 & 0.99 $\pm$ 1.16 \\
+FullFlush & 81.9 $\pm$ 7.9 & 89.6 $\pm$ 26.5 & 751 $\pm$ 160 & 5.4 $\pm$ 5.3 & 3.5 $\pm$ 18.5 & 1.50 $\pm$ 0.36 \\
+\sys{} & 82.3 $\pm$ 2.6 & 90.2 $\pm$ 18.5 & 532 $\pm$ 96 & 10.0 $\pm$ 10.6 & 5.8 $\pm$ 21.2 & 1.07 $\pm$ 0.79 \\
+\bottomrule
+\end{tabular}}
+\end{table}

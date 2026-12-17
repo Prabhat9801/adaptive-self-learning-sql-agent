@@ -30,12 +30,12 @@ The objectives of the project are:
   \item \textbf{Build DriftBench.} To build a reproducible benchmark generator with benign, loud and silent drift events, repeated paraphrased questions and execution-based correctness.
   \item \textbf{Compare against baselines.} To compare the agent with no-memory, semantic-cache, static-template and flush-on-change baselines in terms of accuracy, tokens, latency and wrong-reuse rate, with paired statistics over several seeds.
   \item \textbf{Evaluate ablations and sensitivity.} To measure the contribution of each component through ablations, polling-interval and threshold sweeps, sensitivity to encoder noise and LLM error rate, and a no-drift control.
-  \item \textbf{Validate on a real LLM.} To check the main findings with a small experiment using a real LLM under a fixed spending limit.
+  \item \textbf{Validate on a real LLM.} To check the main findings with real-LLM experiments, on the synthetic benchmark and on real Spider databases, under a fixed total spending limit.
   \item \textbf{Write a research paper.} To document the work as a conference-style paper and this report. The achievement of each objective is reviewed in Table~\ref{tab:objectives}.
 \end{enumerate}
 
 \section{Significance}
-\textbf{Practical significance.} LLM calls dominate the operating cost of natural-language database interfaces. If most repeated questions are answered from memory, the number of tokens and the response time fall considerably. In our simulated study the proposed agent used about 69\% fewer tokens than a no-memory agent; in a small real-model run it used about 68\% fewer tokens and about 83\% less time per query (see Chapter~\ref{ch:results}).
+\textbf{Practical significance.} LLM calls dominate the operating cost of natural-language database interfaces. If most repeated questions are answered from memory, the number of tokens and the response time fall considerably. In our simulated study the proposed agent used about 69\% fewer tokens than a no-memory agent; in a small real-model run it used about 68\% fewer tokens and about 83\% less time per query (see Chapter~\ref{ch:result}).
 
 \textbf{Safety significance.} Cheap but wrong answers are worse than expensive correct ones in a business setting. By making invalidation part of the memory design, the project shows that token savings need not be bought with silent wrong answers.
 
@@ -48,11 +48,11 @@ The project covers the design, implementation and evaluation of a memory layer (
 \subsection{Limitations}
 \begin{itemize}
   \item The main experiments use a \emph{simulated} LLM (a noisy oracle with a fixed error rate and modelled token counts, latency and cost). They measure the memory layer, not the language ability of a real model.
-  \item The real-LLM validation is small (three seeds of 250 queries, one model, a hard spending limit of USD~2), so its confidence intervals are wide.
-  \item The benchmark is synthetic and uses one small database schema. We did not evaluate on BIRD or Spider with injected drift.
+  \item The real-LLM experiments are small (four seeds of 250 queries on the synthetic benchmark; two seeds of 60 queries per database on four Spider databases; one model; a hard total spending limit of USD~5), so their confidence intervals are wide, and the real-LLM run on real databases is inconclusive on accuracy.
+  \item The main benchmark is synthetic and uses one small database schema. Additional experiments use five real Spider dev databases (E9) and four real BIRD dev databases (E10) with injected drift, but only single-SELECT questions and a simulated LLM; a small real-LLM run on four Spider databases (E11) is inconclusive.
   \item Our static-template baseline is a simplified re-implementation of the idea, not the original MEM-SQL system.
   \item Multi-turn dialogue, multiple users and concurrent updates are out of scope.
 \end{itemize}
 
 \section{Overview of the Structure}
-This report is organised in eight chapters. Chapter~\ref{ch:lit} reviews related literature and identifies the research gap. Chapter~\ref{ch:activities} describes the activities carried out during the minor project, the tools used, the challenges faced and the contributions made. Chapter~\ref{ch:method} explains the methodology, that is, the design of the memory, the decision engine and the benchmark. Chapter~\ref{ch:impl} describes the implementation, testing and lessons learned. Chapter~\ref{ch:results} presents and discusses the results. Chapter~\ref{ch:learning} summarises the learning outcomes. Chapter~\ref{ch:concl} concludes the report and lists future work. References and appendices follow.
+This report is organised in five chapters. Chapter~\ref{ch:intro} (this chapter) gives the background, problem statement, objectives, significance and scope. Chapter~\ref{ch:lit} reviews related literature and identifies the research gap. Chapter~\ref{ch:method} covers the methodology: the design of the memory, the decision engine and the benchmark, together with its implementation, testing, the activities carried out during the minor project, the challenges faced and the ethical considerations and limitations. Chapter~\ref{ch:result} presents and discusses the results. Chapter~\ref{ch:concl} concludes the report, records the learning outcomes and lists future work. References and a list of publications follow, and the appendices describe how to reproduce the results.

@@ -617,3 +617,206 @@
 {"k": "d340a3e037b223794278c640a207f81a44c50ec06393c5797b52f46dc01a10eb", "text": "SELECT AVG(price) FROM catalog_items WHERE category = 'Grocery';", "in": 684, "out": 88, "lat": 1.7421709000009287}
 {"k": "d663c7a36bb263204ed9d2989b5f109fa1237c5817375d898f5b12335535e12a", "text": "SELECT SUM(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 689, "out": 165, "lat": 1.9371733000007225}
 {"k": "a0043b8177efe55a8da33e668c403a25304485616a74fd3d23b346da269611cd", "text": "SELECT SUM(quantity) AS total_quantity FROM orders;", "in": 683, "out": 93, "lat": 1.4262282000017876}
+{"k": "a02c92ff9c721b6cb504e764c6ad7ed338dd87a838318dc0d549467de74c386e", "text": "SELECT COUNT(*) FROM orders WHERE status = 'shipped';", "in": 596, "out": 30, "lat": 1.118186899999273}
+{"k": "29d0f4981ea5b06ea6cc86f471b26f6e014ff5771e98441350e73b2995cf7a8a", "text": "SELECT c.region, SUM(o.amount) AS total_amount FROM orders o JOIN customers c ON o.customer_id = c.id GROUP BY c.region ORDER BY c.region;", "in": 595, "out": 114, "lat": 1.3719703999959165}
+{"k": "612312ecaed7384307ccdbb1ae4a55270b78f21e3b7b47cfc2782e7a0e5f497d", "text": "SELECT COUNT(*) FROM products WHERE price > 200;", "in": 596, "out": 26, "lat": 0.9792503000062425}
+{"k": "8222d3a56f7cbd16ddb6835bf8dfbbbbcbfec1ead16ff2dd66c1ddd81d93a902", "text": "SELECT MAX(price) FROM products;", "in": 594, "out": 17, "lat": 1.0338333000108832}
+{"k": "5d37f59114cf313692fb10d1307e3ea574371670b73d4e62b4eaaaaa571d6666", "text": "SELECT AVG(amount) FROM orders WHERE quantity > 5;", "in": 607, "out": 29, "lat": 1.1793409999954747}
+{"k": "aa5480ca337a242ab1c9d689dbbf0f7738fe3535a973406d3144e08dfc6d8d67", "text": "SELECT AVG(salary) FROM employees WHERE hire_year > 2008;", "in": 603, "out": 31, "lat": 1.1245462000078987}
+{"k": "c7f14483e2c2d88c3ee139f63579d337f76f5779216daf456c00321f4e8a0cf4", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 1000;", "in": 605, "out": 30, "lat": 1.1680630999908317}
+{"k": "482143e630ff51de5cef01d6c0cf62c5b18a0d56c3d8b01eed90ae7512aef19f", "text": "SELECT department, COUNT(*) FROM employees GROUP BY department ORDER BY department", "in": 592, "out": 34, "lat": 1.1667725000006612}
+{"k": "2c370327e53807674cef885cb66cf7e7f69a79104c128be011032dfe769dc06a", "text": "SELECT SUM(amount) FROM orders;", "in": 597, "out": 19, "lat": 1.2380985000054352}
+{"k": "ccbe7cad3133ba2f0fe13432183944d4a6d8499d322dc1156864483da27d1d11", "text": "SELECT AVG(price) FROM products WHERE category = 'Furniture';", "in": 598, "out": 29, "lat": 1.980485399995814}
+{"k": "272626d7b0f0e97531ef2d4d3bc7faf05f7764a184aaa120430e23c29bce3e6b", "text": "SELECT SUM(salary) FROM employees;", "in": 594, "out": 19, "lat": 1.762825600002543}
+{"k": "7fcd478bc1d7c513102682e03adc49b5dc04f6fdb6c61d31ebfc74fdd670667b", "text": "SELECT MAX(salary) FROM employees WHERE hire_year > 2012;", "in": 602, "out": 31, "lat": 1.1461524000042118}
+{"k": "10ea4e7dad394c6407460e578dd4885defe9610718d0d55841c463a674e36eab", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 1000;", "in": 610, "out": 30, "lat": 1.459914300008677}
+{"k": "a7505507a4a83ca58eed9aca719bc2f3a15bc495855a56d5f869a2747851da11", "text": "SELECT MIN(salary) FROM employees WHERE department = 'Sales';", "in": 601, "out": 30, "lat": 1.4514917000051355}
+{"k": "6e6b323659bf18bf951351e25914446cab4a21d95d6990daa5bcf11170cce57c", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 500", "in": 605, "out": 28, "lat": 1.8202644999983022}
+{"k": "285c00cfccd73a4ddb53b250cc3f9f5331fe7a48ed28d686bce4d9f41320a9d3", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 100;", "in": 607, "out": 29, "lat": 2.0562556000077166}
+{"k": "c2888cc4b847edc8ea9c799ffbbca888c397b7028d2b407d0b16d1dca19210ee", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 500;", "in": 602, "out": 29, "lat": 1.1752043000014964}
+{"k": "475a1ae084ca44fdf550d1d63836e7f1e4ef9f1c7e015400c5266229713def5e", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Government';", "in": 596, "out": 30, "lat": 1.2876395999919623}
+{"k": "390aa5fe94ed8d1d21f84c7ccb686acffca296a1cb64c02e66adbe3f7ebaa256", "text": "SELECT category, COUNT(*) FROM products GROUP BY category ORDER BY category", "in": 591, "out": 33, "lat": 1.0902473999885842}
+{"k": "e43dac9c9357d8f103cc5da660ec4c2c99c86b95b68ca567674718473a9c0565", "text": "SELECT AVG(amount) FROM orders WHERE quantity > 5", "in": 608, "out": 28, "lat": 1.281423000007635}
+{"k": "7e8b3bf777425a9a4b67190dd5bbdb94108accad776887a0d478e218212fdab0", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 100;", "in": 604, "out": 29, "lat": 0.9303795000014361}
+{"k": "9560cdb15de52a5ae48e115158fb88aa8935cdaf32b5c0d15573275a412bf2d9", "text": "SELECT AVG(amount) FROM orders WHERE quantity > 2;", "in": 607, "out": 29, "lat": 1.1343435000017053}
+{"k": "bb51942da98f202fd09fa9aa4fb7f738d660a99c4412ced4145a9b49327d7193", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Government';", "in": 599, "out": 30, "lat": 1.0152872000035131}
+{"k": "a6e62a1c8171de8b5245c8c7de1a52d4343229aa25c0d00f318322ac7b4f1d73", "text": "SELECT SUM(price) FROM products;", "in": 593, "out": 17, "lat": 1.0363672000094084}
+{"k": "f084102d7f993ebab9a6bff25486d3e174a59c5b0a22fef653d217464e02522a", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 250;", "in": 609, "out": 29, "lat": 1.4076751999964472}
+{"k": "874a45eb3c7c60c3c30ede504f036ab36800342a07ce758438ad43db1e81ad11", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 250;", "in": 604, "out": 29, "lat": 1.2305517999920994}
+{"k": "222993b85f358808b6b85402c9308686f0b64882b97372c17d007ede9b59e8d8", "text": "SELECT AVG(price) FROM products;", "in": 591, "out": 17, "lat": 1.0120473999995738}
+{"k": "297a8ec37a10da95ef419a602d1bee0cfc139b75bceff5e9790c85561c11f95a", "text": "SELECT MAX(price) FROM products WHERE category = 'Clothing';", "in": 600, "out": 29, "lat": 1.1619874000025447}
+{"k": "bd6af26268a06b23590c6c7a204db25ab26a7e73ef81dba669451207c982e6a3", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 1000;", "in": 609, "out": 30, "lat": 1.2801788999931887}
+{"k": "d62db3fea1c39bbd68e4478205e6dc0b1a278201973d84ab82e7d005cdb84792", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 100", "in": 604, "out": 28, "lat": 1.1486804000014672}
+{"k": "62bcdc609ededf74f514ad2e80949509ab97dd1de3c4d2056d34b4e05c738546", "text": "SELECT SUM(salary) FROM employees WHERE department = 'Support';", "in": 600, "out": 29, "lat": 1.1999209000059636}
+{"k": "5631c706eb5b1f335d7c81be691a3b06b3ed64d7532b498776578d5322b37a9b", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 250;", "in": 615, "out": 29, "lat": 1.0863576999981888}
+{"k": "b21c15fd5d02a476696122474bd366ca718ba4b70256b1b936722161cc9824e1", "text": "SELECT MAX(amount) FROM orders WHERE quantity > 3;", "in": 609, "out": 29, "lat": 1.047386500009452}
+{"k": "adf32f15a439177ffd32e19ed61ae0df8e04a8630f1034bcce225f5daf4e1ec3", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 500;", "in": 610, "out": 29, "lat": 1.0760996000026353}
+{"k": "b51e35463a40062f70d39619b051b457d5741d4c63b29a88e9fd9d24daf80898", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 100;", "in": 616, "out": 29, "lat": 1.1974524999968708}
+{"k": "dfcadfa9d752884d657afba4bd96f72b5d9a18992d83820d31ebf076f02d6662", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 500;", "in": 614, "out": 29, "lat": 1.1987502999982098}
+{"k": "1132c24b3316b84804363014bf06aed90473a80a5d355241e8065c35b56b53ec", "text": "SELECT MIN(quantity) FROM orders WHERE status = 'returned';", "in": 612, "out": 30, "lat": 1.2117881000012858}
+{"k": "2a6c18d0cc794e7fb52249c42eff4b41818bf1d6d34cec51151c27b41a849ea7", "text": "SELECT COUNT(*) FROM products WHERE price > 200;", "in": 603, "out": 26, "lat": 1.1513877999968827}
+{"k": "523b58310cc1338f83ae3366b4e4ae884765f388f4f969d4c601e1317e4def21", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Government';", "in": 606, "out": 30, "lat": 1.038352000003215}
+{"k": "41f26e56486c654dd908fbe1e1015c96ba35b6b84549c935c427548553eca280", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2022;", "in": 610, "out": 31, "lat": 1.2324867999996059}
+{"k": "bbc796f4964798d4d3ad67295dc98289f649bd4e15ccfb083d2897d402f1c1a0", "text": "SELECT COUNT(*) FROM products WHERE price > 50;", "in": 603, "out": 26, "lat": 1.2934945000015432}
+{"k": "c25e42232c857a9e70ff5f09397bfff2a4d3897fdc7d58feb937a99d5fb8b9e5", "text": "SELECT MAX(amount) FROM orders WHERE status = 'pending';", "in": 606, "out": 29, "lat": 1.2042532000050414}
+{"k": "8511b09f3f56e5ed186d4ddb9d96eacb2ad98478322b64331d0ba4ac322d477a", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 100;", "in": 614, "out": 29, "lat": 1.5845158000010997}
+{"k": "d8390a4c06ee5dc3f8df3f4ed26e9617659c60a96fffd445f8f2fea9b7862436", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 500;", "in": 613, "out": 29, "lat": 3.464804599992931}
+{"k": "cc59ea0ab8c3bcd78a1271925d7d86ec27dbb0787d9d67f896a3cb4d4bcf86e5", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 250;", "in": 608, "out": 29, "lat": 2.120439799997257}
+{"k": "ab703f9ad866ba7ff3dd9cbd3c616f042db79d50cb85b6e0f1c07b84cc8d3ab8", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 500", "in": 609, "out": 28, "lat": 2.720080600003712}
+{"k": "8f98911a5758e827194c0cdaa44290baec0261cf1e1133e7c1d96dcc37fbb6ff", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 250;", "in": 614, "out": 29, "lat": 1.157035199998063}
+{"k": "3ecb6f7e68da8c8aec2be7dbd194c6d34eb2933e17746c2db13210be55dcd24c", "text": "SELECT id, price FROM products ORDER BY price DESC, id ASC LIMIT 3", "in": 601, "out": 35, "lat": 1.2435913999943295}
+{"k": "a87478646df0794412c7d541b50cded900f14a5430221fb031bcb0842557a4c5", "text": "SELECT MIN(quantity) FROM orders WHERE amount > 250;", "in": 614, "out": 29, "lat": 1.555181799994898}
+{"k": "f9c7ede5f346133dfb6f3ebd57ca28ee1800be48aca43f0a7c0f8498c1602f18", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 605, "out": 32, "lat": 1.1527131000038935}
+{"k": "1b9b577177f511f99b8a28c36440792b6737972b79d8ba19cedba70033f26e66", "text": "SELECT AVG(quantity) FROM orders WHERE amount > 500", "in": 610, "out": 28, "lat": 1.5378311999957077}
+{"k": "2d1b45e32003b219711efc02c8e6971b0e6c78638b2889e8bd2a469010c3cbe2", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 602, "out": 32, "lat": 1.41223980000359}
+{"k": "1fa018d04f5dcb39925fd0b567d707a43d998cec08edf9daecd7498dc141ba77", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 1000;", "in": 616, "out": 30, "lat": 1.716647399996873}
+{"k": "44f96b7bc3969a7aee20171b3c1d734ee923249c709f5c029cac096b3daf1f89", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 500;", "in": 611, "out": 29, "lat": 1.5218299999978626}
+{"k": "550193115116b4f5d10228897feedfbe18194015ef7cdb35735c02c9702c98ac", "text": "SELECT p.category, AVG(o.amount) AS mean_order_amount FROM orders o JOIN products p ON o.product_id = p.id GROUP BY p.category ORDER BY p.category;", "in": 602, "out": 135, "lat": 1.9114911999931792}
+{"k": "c171d9a2b8a23464cbfe76491f54cf51b422945a45914e8f852977b1e5789587", "text": "SELECT MAX(quantity) FROM orders WHERE amount > 100;", "in": 614, "out": 29, "lat": 2.060886599996593}
+{"k": "fb07bcbcaa9ee431b5cdaad0879aef39582a4f24d0abc0a3f27c007afcc5867d", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 608, "out": 32, "lat": 1.2253354000131367}
+{"k": "e91585aa747c9bb55813714469d5ce3f77d3b69ab21a82acabc7759e687990ac", "text": "SELECT MIN(salary) FROM employees;", "in": 603, "out": 19, "lat": 1.417712800001027}
+{"k": "de75cd07e18351551067ead932565353d0da036c8dd4e71dcdcd92e5a2e66889", "text": "SELECT COUNT(*) FROM products WHERE category = 'Grocery';", "in": 641, "out": 30, "lat": 1.643155099998694}
+{"k": "2bf1a04238c9df469d408be7496d357ffdbe3c55a7d8ba6e0c63512df27cac4a", "text": "SELECT department, COUNT(*) FROM employees GROUP BY department ORDER BY department;", "in": 636, "out": 35, "lat": 1.7953137000004062}
+{"k": "8078c13c5272638d67e50e24a72a531ef65210cd4223c3f3b011fbf52b4a6cd8", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 649, "out": 198, "lat": 2.2798499999917112}
+{"k": "b573afd3c664811721f06e3c81b7ddf216e326ece78f438171ac78043389891d", "text": "SELECT MAX(amount) / 100.0 AS max_order_amount FROM orders;", "in": 639, "out": 109, "lat": 1.4250324000022374}
+{"k": "dad75bad6680f392a95ab4377c9358992af6ca314fa790c2bd6c4f3206930967", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 646, "out": 285, "lat": 3.0597082000022056}
+{"k": "e0178590d5b53cb9de596ef0e5ec89953d283a64de82c930d7221dee0db1bfeb", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 648, "out": 197, "lat": 2.380908699997235}
+{"k": "9fe10f397f1ab5941eb88c2f2df5135a8829e8f5a03d3b14b16427c68f98a48d", "text": "SELECT COUNT(*) FROM employees WHERE salary > 110000;", "in": 644, "out": 29, "lat": 1.5141972999990685}
+{"k": "f40d41edcf2675c63b309bbb66d661db643f7e41c48187add85087b1baa6d16b", "text": "SELECT MIN(salary) FROM employees WHERE hire_year > 2016;", "in": 647, "out": 31, "lat": 2.103352399994037}
+{"k": "eacacf65f888dc87112b37e8d976fadd35bbd58e143e4acd5d2388bed3a46b56", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2016;", "in": 644, "out": 31, "lat": 1.4448454000084894}
+{"k": "a80a36d234987a5ccd2c9d5a79b032c588db5a082da7eb5d54879efd44ac1219", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Retail';", "in": 642, "out": 31, "lat": 1.3549963999976171}
+{"k": "bd482c0dd494f8c3d43ce863d698a1062e73505f93c1fa401afa72478da5f6dd", "text": "SELECT MIN(salary) FROM employees WHERE department = 'HR';", "in": 644, "out": 29, "lat": 1.1949981000070693}
+{"k": "4821ec12d2ba517eb773d39707987d89603789968597855bbd778b0653123909", "text": "SELECT SUM(salary) FROM employees WHERE department = 'HR';", "in": 647, "out": 29, "lat": 1.2368729000008898}
+{"k": "594ee800950c3c41dfc14ecc312fe809e4e7ee3b4ce5ab354fd29a08d40c5d1b", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 647, "out": 185, "lat": 1.595144100007019}
+{"k": "60f6acf222f3209b3ab9f1b3f540c51f4bab68ebc848ac6bec5479746e03a27b", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 648, "out": 143, "lat": 1.6803167000034591}
+{"k": "752b49da0fb7e4d1da5d569ee2e9d78ade667f31e02bd707d95060959b862555", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 653, "out": 245, "lat": 2.1805126999970526}
+{"k": "e35035c2d57b3a5e396211f95853ddc424c286776d7d4ca41c61b28856fb93d9", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2022;", "in": 640, "out": 31, "lat": 1.2980414999910863}
+{"k": "aca2ceae2abb27960b6d15dbc10baa9a52ecfa9d72f78aee7541e2ae821f55fa", "text": "```sql\nSELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 1000;\n```", "in": 648, "out": 161, "lat": 1.7494825000030687}
+{"k": "c2f6456213eb49f205c2168dab5f72af8132123b9df09d0ec79b3e503c970602", "text": "SELECT COUNT(*) FROM orders;", "in": 633, "out": 19, "lat": 1.481922899998608}
+{"k": "8a38584f859ffa8365ee1331a58b6b0f91c3a88ce917d5af6b63fb43a88972e4", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 647, "out": 150, "lat": 1.966096699994523}
+{"k": "950acd321112c599a988dde951f56fbf9e2ec047cfe1a6199fa0121f2b26b395", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 651, "out": 194, "lat": 2.052605600008974}
+{"k": "0dd4421a9e47f7a2254d07887108fc5b560205748c4026a5055511f295f61b78", "text": "SELECT p.category, SUM(o.amount) / 100.0 AS total_amount\nFROM orders o\nJOIN products p ON o.product_id = p.id\nWHERE o.status = 'shipped'\nGROUP BY p.category\nORDER BY p.category;", "in": 646, "out": 92, "lat": 1.5339645000058226}
+{"k": "cf36e68d0bf8abcd920b9676e8f0ff59fbeb639086f0195c160e34e39fb2530b", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 1000;", "in": 648, "out": 148, "lat": 3.029831899999408}
+{"k": "1a9492242c1f94e8b97a8be0b4702486d277009f6e2859e34112016102879130", "text": "SELECT MIN(salary) FROM employees WHERE hire_year > 2020;", "in": 647, "out": 31, "lat": 1.3577553000068292}
+{"k": "69bb12648a5777a32e6920f001e19b26c7ba30ce3b8b84c632cc48af94217440", "text": "SELECT AVG(amount) / 100.0 AS average_order_amount FROM orders;", "in": 640, "out": 104, "lat": 1.4255008999898564}
+{"k": "6e6caf1ce7e12182f9862789ca1325b3aa527db68464cc789626700d5fddd56b", "text": "SELECT COUNT(*) FROM employees WHERE salary > 70000;", "in": 646, "out": 29, "lat": 1.5268896000052337}
+{"k": "6b838a8ca597700780e7303cf12fbfa675c621a6b577ca3945d88583b539b8fd", "text": "SELECT MAX(amount) / 100.0 FROM orders WHERE quantity > 5;", "in": 651, "out": 121, "lat": 1.6378035999950953}
+{"k": "6636b8c59b77cad8268f87a0fbb480e1e893457b4cf82c635959a2182a799c78", "text": "", "in": 647, "out": 300, "lat": 2.6591222999995807}
+{"k": "ff1c3520f376bda3efff493dab2c7a02f6d4d3101c0517be724f5a9bcd8c9f1d", "text": "SELECT SUM(amount) / 100.0 AS total_order_amount FROM orders;", "in": 638, "out": 101, "lat": 1.849599199995282}
+{"k": "4d49bfda6e3dc9a1905bdf8b1692c6c6c682ca1e0e96e4682e860ad9c74f637d", "text": "```sql\nSELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 500;\n```", "in": 647, "out": 223, "lat": 2.1152554000000237}
+{"k": "788a0766d4c7de81fed2bb068ac1ebdc3aeb410961676d3666d258179a44d9b5", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2020;", "in": 645, "out": 31, "lat": 1.4430955000134418}
+{"k": "8bce42370074bbf530c94247c9ed10484619f14daa6728d20257175370e17ce5", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 646, "out": 211, "lat": 1.937361799995415}
+{"k": "166c372b58d0dcf51aa4c1cafb36edca2261be98fb43c7801e513cb2b3db182b", "text": "SELECT AVG(price) FROM products WHERE category = 'Furniture';", "in": 642, "out": 29, "lat": 1.5280876999895554}
+{"k": "3b55678fc267c62e50718e0ea23711c735633294694513a764d358470c137a8e", "text": "SELECT AVG(amount) / 100.0 FROM orders WHERE status = 'shipped';", "in": 645, "out": 145, "lat": 1.6401018999895314}
+{"k": "35c244d344ddb4d7d86abc4d8ac4fc218d43e06cf909719ce51a40898a4c3326", "text": "SELECT SUM(salary) FROM employees WHERE department = 'HR';", "in": 643, "out": 29, "lat": 1.408327700002701}
+{"k": "bba162c47bc345d9858ab72c5ad47d7c59cf1c4397d1f7195486bb9c66cce36b", "text": "SELECT SUM(salary) FROM employees WHERE department = 'Support';", "in": 643, "out": 29, "lat": 1.0038339000020642}
+{"k": "ef19dd63f23aa9eb3586d4afb841a880c7f9e090673bb606020cd16bde481d42", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 648, "out": 165, "lat": 1.6088592000014614}
+{"k": "418078d06c41031f606d1fe5613641f6ca44a402343f1136cae98fb9653d253d", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 652, "out": 202, "lat": 2.2552910999947926}
+{"k": "348b4238d911bd0ed8bf9d516a5c7a1a8601df180ada85d4497b085943d75a89", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 1000;", "in": 652, "out": 285, "lat": 2.90640340000391}
+{"k": "bb5e2469365fed65dfac4031c5cca6978616928b010040d94e4cbeec69222b84", "text": "SELECT AVG(salary) FROM employees WHERE hire_year > 2016;", "in": 649, "out": 31, "lat": 1.3114265000040177}
+{"k": "b377618e34f3fa3fbf91698e08dab1ea6d6c3236eb80aed64197e4f1c8eaadff", "text": "SELECT MIN(quantity) FROM orders WHERE status = 'pending';", "in": 650, "out": 30, "lat": 1.2917929999966873}
+{"k": "7a270d3d1cbcae13615ee8c0df4638a347ca5cf98fad82c2bdbcd8087c17d513", "text": "SELECT COUNT(*) FROM products WHERE price > 50;", "in": 645, "out": 26, "lat": 1.2433295999944676}
+{"k": "b8bacbda3f8c8e12eec6593cd645ffd078f7cb3869b5fe7c2e5290cd0897ddf3", "text": "SELECT AVG(monthly_salary) FROM employees WHERE hire_year > 2020;", "in": 653, "out": 94, "lat": 2.2334964999899967}
+{"k": "0c3d0d8b64525227e059a1a3e1abbea6f9daff2f9ef465252c62aef620dbb447", "text": "SELECT AVG(quantity) FROM orders WHERE status = 'shipped';", "in": 652, "out": 31, "lat": 1.205113199990592}
+{"k": "e52ec451dda40a2095b0ccd3f40e5765025fd0b1d6c140cba67724040b811c99", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 651, "out": 228, "lat": 2.113635499990778}
+{"k": "7baad63aace2ccf1f8bede93062824434c946a4fecea72c53b4f291b33c92e38", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 646, "out": 32, "lat": 1.120254900000873}
+{"k": "3fa50be3f2a7373f4262d2b0fdc7d71eea0ab37020d05480766666d8190f8d78", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2018;", "in": 651, "out": 31, "lat": 1.00930089999747}
+{"k": "861dc9702b9b0878e8ad2dd880a82d400c94abb590877105a620e1a90d260457", "text": "SELECT MAX(price) FROM products WHERE category = 'Clothing';", "in": 648, "out": 29, "lat": 0.9080134999967413}
+{"k": "59906db97d62d4bb40a4aafda666f24bfd1f69be912a494b6e9e7a7d6c1fbef9", "text": "```sql\nSELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 250;\n```", "in": 650, "out": 223, "lat": 3.5455424999963725}
+{"k": "01ce3d8760930f6214400825396d2dc56f452e8744e030027c13519bb0b136b7", "text": "SELECT SUM(amount) / 100.0 AS total_order_amount FROM orders;", "in": 645, "out": 94, "lat": 1.632556000011391}
+{"k": "4f33b39cca62aef78ea9660ae1baf4012db800fbbd4998d7072db24fa3b10640", "text": "SELECT MAX(price) FROM products;", "in": 641, "out": 17, "lat": 1.2828368000045884}
+{"k": "cebdae375a1c713963fa4343368e54548a348704f7e1b3c406ec1dc9f817875f", "text": "SELECT p.category, AVG(o.amount / 100.0) AS mean_order_amount FROM orders o JOIN products p ON o.product_id = p.id WHERE o.status = 'returned' GROUP BY p.category ORDER BY p.category;", "in": 654, "out": 148, "lat": 1.773066599998856}
+{"k": "f432ff3c83cf341e6c2b9a69830a684d2d4575efa76ae15d800e580220a635c8", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 500", "in": 655, "out": 196, "lat": 1.990893900001538}
+{"k": "8ec316e9725e263acb10059bc8deddb3b23af8880755a0231083ddb230214562", "text": "SELECT SUM(quantity) FROM orders WHERE status = 'cancelled';", "in": 654, "out": 32, "lat": 1.0076932000083616}
+{"k": "ef11c6d8653d400ffbb9b0da85a8def9c1728fe91698971b4e782f6eeb702b4f", "text": "SELECT AVG(amount) / 100.0 FROM orders WHERE quantity > 5;", "in": 655, "out": 169, "lat": 1.6988979000016116}
+{"k": "67ab61c308d03d3abd508c02cc3649bf1395e8f2d6acb750eef5b179d5639abd", "text": "SELECT MIN(amount) / 100.0 AS min_order_amount FROM orders;", "in": 644, "out": 105, "lat": 1.5143839999946067}
+{"k": "255bc5d4703bfd6891c02a3366ae59900005a202d8ef538d355d5c0b128305a4", "text": "SELECT MAX(amount) / 100.0 AS highest_order_amount FROM orders WHERE status = 'returned';", "in": 652, "out": 72, "lat": 1.4788891000061994}
+{"k": "43b86ccda619d53ec4de7367543f6ddd29048e7d50949f53315cdbf48580325c", "text": "SELECT MAX(quantity) FROM orders WHERE status = 'cancelled';", "in": 650, "out": 32, "lat": 1.1946240000106627}
+{"k": "6a2c4faf0f2415e54f3adf527ae7dfb124335c3137bfd5bd9272db739c89b0c8", "text": "SELECT COUNT(*) FROM products;", "in": 638, "out": 18, "lat": 1.3293226000096183}
+{"k": "635d624adb07da6a5adaad31f058dd097358e7cfb91e9565b5d5c400b9231396", "text": "SELECT MIN(monthly_salary) FROM employees WHERE hire_year > 2016;", "in": 657, "out": 35, "lat": 1.8204828000016278}
+{"k": "3d2de67330698b4234df79d8db96dc78786222cc3ec93ec392c1d3aa16597f87", "text": "SELECT AVG(quantity) AS mean_quantity FROM orders;", "in": 645, "out": 103, "lat": 1.8349161999940407}
+{"k": "82e55e93a8eaff722f39d16675d0e790a5c73eb0cc2d800dc0372575b233495b", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Government';", "in": 645, "out": 30, "lat": 1.6940115000033984}
+{"k": "633aabd466393e49a3c65d60e4a55345e458c4d211c4374da948503d75903d99", "text": "SELECT SUM(monthly_salary) FROM employees WHERE department = 'Finance';", "in": 648, "out": 34, "lat": 1.572135000009439}
+{"k": "034e1714204551766dc5fc70ffc4663621bda944daaf787c200ecc505c6ae9ee", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 651, "out": 176, "lat": 1.7371459000132745}
+{"k": "64d1f049d0cd21cccec393c92240bd4b7931012c52327b5c289df7758560eee8", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 650, "out": 146, "lat": 1.6494781000074}
+{"k": "5c1ec5fd8c1fbb0d9d2578ed68d3310e90c9a36c227fc83761a02e652e563ae9", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 649, "out": 32, "lat": 1.3094840999983717}
+{"k": "85f28da2b7e2b7ce37f5f095046a8c6d3c0acafb180f3b7458e3a9b6ab970d96", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2016;", "in": 682, "out": 31, "lat": 1.0131364999979269}
+{"k": "62c3e3066ed091642d9075adf94bf0462eb1207fd56c2731db6628af31905f7c", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500", "in": 686, "out": 223, "lat": 2.2420144000061555}
+{"k": "bcf9ea0df16554a233f6ce50447d903552cb1200b99a1d29cd544045d2195b2f", "text": "SELECT AVG(price) FROM products WHERE category = 'Electronics';", "in": 676, "out": 29, "lat": 1.2199626000074204}
+{"k": "346075e792d510c40f40fbc7038b50c4f4dfdecf8f9a9a7c89660c95323af1ec", "text": "SELECT COUNT(*) FROM orders;", "in": 668, "out": 19, "lat": 1.1375972000096226}
+{"k": "9799bf20b060b9d585f3bf67778916af6d416a79a5407c85c0a68ed49a629a8e", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 687, "out": 115, "lat": 1.6005032000102801}
+{"k": "1cd11719a623371f3e6d8234452521fc4a0f00f5f2f0fc4a9a41854a311f2a3a", "text": "SELECT COUNT(*) FROM products WHERE price > 50;", "in": 671, "out": 26, "lat": 1.012868100006017}
+{"k": "def4e4f9e1daf6e58ac4142c77451a8584325a26ed544afa7070608347844878", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Retail';", "in": 677, "out": 31, "lat": 1.3266790000052424}
+{"k": "aa497e066817d63f36f14e58a4b4acf0c7e98f6f7bfad410d9580b125145dcfe", "text": "SELECT id, quantity FROM orders ORDER BY quantity DESC, id ASC LIMIT 3;", "in": 677, "out": 81, "lat": 1.4345238000096288}
+{"k": "37b22e515493a2153b59606e0f8f2fbcc0702ac5a46a3537103b64b47696eaf6", "text": "SELECT p.category, AVG(o.amount / 100.0) AS mean_order_amount FROM orders o JOIN products p ON o.product_id = p.id WHERE o.status = 'shipped' GROUP BY p.category ORDER BY p.category;", "in": 682, "out": 151, "lat": 2.051831200005836}
+{"k": "1ea442497048dffdd39f5141e4860330802af4bcd2664089201e3b95a789630e", "text": "SELECT SUM(monthly_salary) FROM employees WHERE department = 'Finance';", "in": 678, "out": 82, "lat": 1.5253980999987107}
+{"k": "35a1e3c950d623eda0c72c67add19ff25b6a3b43d67b1b9dd96ff00dc8ea2fb5", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2018;", "in": 680, "out": 31, "lat": 1.3143178000027547}
+{"k": "c9b6783cfb9985f99f70dee73edf81ab07051de72d9b76e159858e5843ebed40", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 688, "out": 122, "lat": 1.8444560999923851}
+{"k": "b38b97677dc923b77c8f82b8059df639eede833f6d377293c2b1e171ce89c0c2", "text": "SELECT MIN(amount) / 100.0 FROM orders WHERE quantity > 7;", "in": 682, "out": 155, "lat": 1.57919670001138}
+{"k": "dfc9204c4460022cc20cf73766a6d6e6d5dab643859aef8104bd9a1e6e2ecf16", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 687, "out": 188, "lat": 1.73163769999519}
+{"k": "2f37b7622b49fe6d571075091f4e8bfe1653ac673479f391132d4a06b6f9a94d", "text": "SELECT MIN(amount) / 100.0 AS min_order_amount FROM orders;", "in": 675, "out": 94, "lat": 3.146791099992697}
+{"k": "3018368ee41c427347c2e0b72283950341414b49093be70e50041c4bf3c875f6", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Retail';", "in": 673, "out": 31, "lat": 1.1945204000076046}
+{"k": "0402855b2898bdecc1091fc84288d2567a0833beb4ffbc4dabbd048abb3566c6", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 686, "out": 185, "lat": 2.040863799993531}
+{"k": "0cdccbe06a0155892e9a1f0eafec6e69709b28210fae31ac021f33fce1987c3e", "text": "SELECT MIN(monthly_salary) FROM employees WHERE hire_year > 2016;", "in": 683, "out": 35, "lat": 1.3075637000001734}
+{"k": "15c3f4b36bb0eec7b6d378385e34b121929393a0c6cc5d10fa2c3c3b83122bc7", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 685, "out": 216, "lat": 1.7639312999963295}
+{"k": "d29c002d312a917d150629c74063912e821303a84f327d05429c3304b9891eb9", "text": "SELECT MIN(amount) / 100.0 AS lowest_order_amount FROM orders WHERE status = 'cancelled';", "in": 681, "out": 88, "lat": 1.6204299999953946}
+{"k": "da4b4d4e449c9b0db58d7e1e266ea0a0fabdf2526640e5e614f729bcb22d4358", "text": "SELECT MIN(quantity) FROM", "in": 686, "out": 300, "lat": 2.5034882000036305}
+{"k": "ad3ed88e70a36fc02ababd4671884bb29387ebd72134a249414ab928d481e352", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 1000;", "in": 683, "out": 150, "lat": 2.1709880999987945}
+{"k": "b1917c380d57f48435d07c6513d27e65cbade9186bafefb732eb5238e523a09f", "text": "SELECT AVG(amount) / 100.0 FROM orders WHERE quantity > 7;", "in": 682, "out": 154, "lat": 1.7475781999964966}
+{"k": "b262dea2a2ea119962c49e88fdbf694173b73d15d964dc4ac3e5f62f532274bf", "text": "SELECT department, COUNT(*) FROM employees GROUP BY department ORDER BY department;", "in": 671, "out": 35, "lat": 1.3717978000058793}
+{"k": "8a88c77b99fac9fd752e5aee64005766e9da0e314a2afe9fe38870a22f4421df", "text": "SELECT COUNT(*) FROM orders;", "in": 671, "out": 19, "lat": 1.0824059000005946}
+{"k": "efa292cd998a559f3f49a23b493f41b253c6d79e8943b92cb416660be5a6ed7a", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 1000;", "in": 686, "out": 216, "lat": 2.0163993000023765}
+{"k": "a8614fa232a8ac1903de9777f38ee87260e168be5e981133fcb600defeffae8d", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 687, "out": 160, "lat": 1.8453163000085624}
+{"k": "bae9fcd9906254af94dab8aee615323e1aec48f5143dca74053d215b63d35208", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2018;", "in": 682, "out": 31, "lat": 1.4506154999980936}
+{"k": "c9cc9ab482982e625bcc0275baa2b73ac489f029eb6b11cc12be89de534ea0da", "text": "```sql\nSELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 1000;\n```", "in": 684, "out": 213, "lat": 1.9894588000024669}
+{"k": "f51af781f4cde8dbf61109e13ebbcbb002278d75d6d914fe1a32b656cf2b1b2e", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 685, "out": 266, "lat": 2.329205300004105}
+{"k": "1ef6f80ed51ca5748984ff26d0bd172b29c6a71881fdbf5382bb167fb824dfa6", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 682, "out": 109, "lat": 1.7571834999980638}
+{"k": "60af18fd8ca0dfa1626ce5cc4dc8c13daf5e945d9050baa553e9937f314d0fc1", "text": "SELECT MAX(quantity) FROM orders WHERE status = 'shipped';", "in": 682, "out": 71, "lat": 1.5302174999960698}
+{"k": "08822c0b8916c1d56655f1ebe939a5fe32a5f9be51c040c7bd2b27958e0550cc", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 681, "out": 170, "lat": 1.6216967000073055}
+{"k": "88764b8f0900fd67c7f5b4bff12aedec728c47196c82db110557fd8f77f832a1", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 681, "out": 140, "lat": 1.5085445000004256}
+{"k": "3fce106c983fded1360bd3e706a0c801a76ba21f3eba9e01144b09f3f386b44b", "text": "SELECT COUNT(*) FROM products WHERE price > 100;", "in": 676, "out": 26, "lat": 1.4497835999936797}
+{"k": "58cdd5319f2985f5b27239351a9b4a47abb1852a771fdfa31370bf4bc3496b40", "text": "SELECT MIN(monthly_salary) FROM employees WHERE hire_year > 2012;", "in": 686, "out": 35, "lat": 1.1266522999940207}
+{"k": "9c050d246aa3ee44f3f8bb67d1f6b2a1839c8a35697d0216c7b388a0379a125e", "text": "SELECT MIN(monthly_salary) FROM employees WHERE hire_year > 2016;", "in": 688, "out": 35, "lat": 1.2244441000075312}
+{"k": "21341b8c988d68feb0aa9a25eb4e1cb94db4e4193288e23c1795048e45125c35", "text": "SELECT MIN(quantity) FROM orders;", "in": 677, "out": 20, "lat": 1.4250902999920072}
+{"k": "1d04ec100bb6d7f73d22734f94dfef4c29e299ba5ad713c43f981515f4e18d99", "text": "SELECT MIN(monthly_salary) FROM employees WHERE hire_year > 2008;", "in": 682, "out": 118, "lat": 1.5976240000018151}
+{"k": "5410a6f8b9c2388db2625075d8ebd6b55081533129ca356d1acf2b79918592e6", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 684, "out": 249, "lat": 2.028531200005091}
+{"k": "8edaf889320fc192a5df2e629c04589a7608de543161bc67290f15a2b358d55a", "text": "SELECT MAX(quantity) AS max_quantity FROM orders;", "in": 674, "out": 72, "lat": 1.7700252999929944}
+{"k": "28370a7f6f00043ca41bf0b4c9132f64b4b19b8471e396902d5224a4deee776a", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 680, "out": 32, "lat": 1.334560600007535}
+{"k": "42f666739365444678f8c881e1e26ae76b536a04a71934f83b90fb6aef153a83", "text": "SELECT AVG(price) FROM products;", "in": 671, "out": 17, "lat": 1.3186448000051314}
+{"k": "deb010e077a647a8463a2b392bba0db638051925a54afc5a97b05f9d5d8a39bc", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 686, "out": 211, "lat": 1.9483654000068782}
+{"k": "28bd6163a076636892c723349cc42b478e79a9646aafafbf5c216e201fb59dd1", "text": "```sql\nSELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 1000;\n```", "in": 685, "out": 259, "lat": 2.253835399998934}
+{"k": "bb1f610a4134bafa8d1723268cb1fc6ad943ac44f16ef6be173ef1758805e722", "text": "SELECT p.category, SUM(o.amount) / 100.0 AS total_amount FROM orders o JOIN products p ON o.product_id = p.id GROUP BY p.category ORDER BY p.category;", "in": 674, "out": 118, "lat": 1.4438594999955967}
+{"k": "448aec49b5521cbb57d581deb3aea1a286e85622250b6dac894a27bd7de91f0f", "text": "SELECT AVG(amount) / 100.0 FROM orders WHERE quantity > 3;", "in": 687, "out": 150, "lat": 1.8355154000018956}
+{"k": "1a72b37b20ded213b416992a55b956fd2829b5ff379c7e43480cf4c0320dc23c", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 683, "out": 110, "lat": 1.4026767000032123}
+{"k": "240b495cd476b193a12fe0625a1226ccc47141ea3276e4a6373c1ee976807ec7", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 688, "out": 211, "lat": 2.3447122999932617}
+{"k": "3485d35a05b22e33e5255ce775ce711e8362d0dfeb4b21c4a8beab759080cbb9", "text": "SELECT COUNT(*) FROM employees WHERE monthly_salary > 50000", "in": 681, "out": 32, "lat": 1.3146120000019437}
+{"k": "7e555857a8e1e8222cc73835cd38b24e55ae2ec07d7b31cb5c46b17b5ea93f3e", "text": "SELECT MIN(monthly_salary) FROM employees WHERE hire_year > 2008;", "in": 694, "out": 99, "lat": 1.6409432000073139}
+{"k": "34678b2db8c2cfd3524c4741c7f0f9fe8be0c5d82d2768ee2ac3ded0b27770b0", "text": "SELECT MIN(amount) / 100.0 AS min_order_amount FROM orders;", "in": 683, "out": 114, "lat": 1.4271595999889541}
+{"k": "02eff2974e4126ed79d054988b19228a6197d838093e3982bb939d672fa87d1e", "text": "SELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 691, "out": 237, "lat": 2.3234918999951333}
+{"k": "ee029ee1ac490abdf67ed81e8c569beae49f892b51c73c0f50f60b696eccf013", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 686, "out": 32, "lat": 1.3158612999977777}
+{"k": "0bf01c9c5b334f2fdb996588f36816681bd4a5eed401667e2b9c09535ab863cd", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 695, "out": 114, "lat": 1.4123268999974243}
+{"k": "4cb9ab927e932a8d534fc28e7853a6c436e31c25ffee3095e443ee40ad935ba5", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 690, "out": 212, "lat": 2.5086929999961285}
+{"k": "a85363f7c7208c6c7738816f0b3fdd3876e0a5bc8428c3a380b63092782ce7ee", "text": "SELECT MAX(price) FROM catalog_items WHERE category = 'Electronics';", "in": 686, "out": 122, "lat": 2.014267500009737}
+{"k": "65d8c0fe4192f8e4e98e49f1f9340cd87c4ec3ae8609753ac9bcbc3266bce15c", "text": "SELECT COUNT(*) FROM catalog_items WHERE price > 300;", "in": 679, "out": 93, "lat": 1.6135779000032926}
+{"k": "d6080f2dd93e500033328d09d2c903b1d57938a77e97c01053a0926e1ea30543", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 500;", "in": 692, "out": 258, "lat": 2.3621736000059173}
+{"k": "0e9640b3a8b08fc1368c996c67add3c3c2498640725ccdf4e12980a71a83f6c6", "text": "SELECT c.category, AVG(o.amount / 100.0) AS mean_order_amount FROM orders o JOIN catalog_items c ON o.product_id = c.id WHERE o.status = 'cancelled' GROUP BY c.category ORDER BY c.category;", "in": 695, "out": 265, "lat": 2.2152102000109153}
+{"k": "18dc12d6a88a4eb40aff1414a2502799ad2d379117495abbd5c8e460190a5d97", "text": "SELECT MAX(amount) / 100.0 FROM orders WHERE status = 'returned';", "in": 689, "out": 121, "lat": 1.694278299997677}
+{"k": "bdb8086fbdf8b4a224ca449996039a71483989d9db79d38fad07f6470657deaa", "text": "SELECT MAX(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 689, "out": 169, "lat": 1.8280596999975387}
+{"k": "c232ad94b43377151e88eaf2b65b375b453ade0866d73cfe168704c8c75c0408", "text": "SELECT MAX(amount) / 100.0 FROM orders WHERE quantity > 3;", "in": 690, "out": 138, "lat": 1.9861648000078276}
+{"k": "d5da632b4241b08ed4ef7e6162e5247b525b361f163e82c7344e86e6b8254ff1", "text": "SELECT SUM(amount) / 100.0 AS total_cancelled_amount FROM orders WHERE status = 'cancelled';", "in": 692, "out": 141, "lat": 2.189012399991043}
+{"k": "06adb5905d517f8a64c0d613b83f2860d9d701e8ebba88781ce0a06b35a2046c", "text": "SELECT SUM(monthly_salary) FROM employees WHERE department = 'Support';", "in": 684, "out": 82, "lat": 1.319636400003219}
+{"k": "dcc1deed010001bcaa0a06d9ffe773fd205b5aa6908d911a1d7a1cb85216dd02", "text": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate';", "in": 682, "out": 32, "lat": 1.5601590000005672}
+{"k": "91902a7e5ad7f86a50d4088ea391407d5baf62546cf5741210feb70baef24e88", "text": "SELECT SUM(monthly_salary) FROM employees WHERE department = 'HR';", "in": 686, "out": 77, "lat": 1.5189927999890642}
+{"k": "7ff5e8a75e3b0b62e0bf5ec16aeef0655f9011154610a91231730b6c400a0baf", "text": "SELECT COUNT(*) FROM customers WHERE signup_year > 2018;", "in": 688, "out": 31, "lat": 1.6297151000035228}
+{"k": "123764ad2593b3f481e3dc2318ca2c5cd87d1c7db97ef4f5d66b2237f25133f5", "text": "SELECT c.region, SUM(o.amount) / 100.0 AS total_amount FROM orders o JOIN customers c ON o.customer_id = c.id GROUP BY c.region ORDER BY c.region;", "in": 683, "out": 252, "lat": 2.1210334000061266}
+{"k": "c1dae1f47e8afaaa23e74be50299c5a4f123e4d1ea80b4b62a05c9aab61b7cb6", "text": "SELECT segment, COUNT(*) FROM customers GROUP BY segment ORDER BY segment", "in": 682, "out": 37, "lat": 1.0863304999948014}
+{"k": "0c3f1a9a6facdbae07d256cd82aec9c765e9e0bfdd261b2e514b40b747d10383", "text": "```sql\nSELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 500;\n```", "in": 694, "out": 180, "lat": 2.4025651999982074}
+{"k": "bdea7acf1a8d24fdd29efd9b7e83ee99a9da5b6e85c46953e7e2ae69f97db293", "text": "SELECT AVG(monthly_salary) FROM employees;", "in": 681, "out": 87, "lat": 1.7314677000103984}
+{"k": "7d805561dfcab33a9d6cb1ee39efc3116f84476518d245b3ee28a45ed69be329", "text": "SELECT MIN(amount) / 100.0 AS min_amount FROM orders WHERE status = 'cancelled';", "in": 694, "out": 140, "lat": 1.633740300007048}
+{"k": "331290b1814b39134573e21a381f5ca208418bc54b9b89564e2ef4387b0e8e65", "text": "SELECT department, COUNT(*) FROM employees GROUP BY department ORDER BY department;", "in": 679, "out": 35, "lat": 1.2261769999895478}
+{"k": "b9c4068cd359fe02c564cb2b17791eda267343256f16834e2dec1359629ee46e", "text": "SELECT AVG(quantity) AS average_quantity FROM orders;", "in": 681, "out": 85, "lat": 1.3735381000005873}
+{"k": "6958770158e3e0202605e312f2b433fdc120a73207a720a1b1bdb4eefc6d707e", "text": "SELECT MAX(amount) / 100.0 FROM orders;", "in": 684, "out": 75, "lat": 1.383107799993013}
+{"k": "9f3c9c4fcadc275b9b2af4d3a89342c9e2cdc9fb64092a5b95f5c2c3cfe1b6de", "text": "```sql\nSELECT MIN(quantity) FROM orders WHERE amount / 100.0 > 250;\n```", "in": 691, "out": 225, "lat": 2.0037679000088247}
+{"k": "73e204f48316d72e880ef92e3a1f23edf9cf115a1d9a5a731b4b8c3bbb8690f5", "text": "SELECT MIN(amount) / 100.0 AS min_order_amount FROM orders;", "in": 685, "out": 100, "lat": 1.468451599997934}
+{"k": "fd83b1b514722508c5d31eb0364d6a9ac7fed674c2385d640dced550edca7db9", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 250;", "in": 693, "out": 209, "lat": 1.939471500008949}
+{"k": "375d6c3c85b52f158c3b9ff16b4f648059fb1fbf425d11dbb1e1b73a0d3a635e", "text": "SELECT AVG(quantity) FROM orders WHERE amount / 100.0 > 100;", "in": 690, "out": 267, "lat": 2.23607319999428}

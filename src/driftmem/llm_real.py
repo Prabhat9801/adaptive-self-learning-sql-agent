@@ -72,7 +72,8 @@ class AnthropicBackend:
     """Implements driftmem.llm.LLMBackend against the Anthropic Messages API."""
 
     def __init__(self, model: str, ledger: SpendLedger, cache_path: Path, price_in_per_m: float = 3.0,
-                 price_out_per_m: float = 15.0, max_tokens: int = 300, transport=None):
+                 price_out_per_m: float = 15.0, max_tokens: int = 300, transport=None, system_prompt: str | None = None,
+                 legacy_cache_ok: bool = False):
         key = os.environ.get("ANTHROPIC_API_KEY")
         if transport is None and not key:
             raise RuntimeError("ANTHROPIC_API_KEY is not set")
@@ -80,6 +81,8 @@ class AnthropicBackend:
         self.model, self.ledger, self.cache_path = model, ledger, Path(cache_path)
         self.p_in, self.p_out, self.max_tokens = price_in_per_m / 1e6, price_out_per_m / 1e6, max_tokens
         self._transport = transport or self._http
+        self.system_prompt = system_prompt or SYSTEM_PROMPT
+        self.legacy_cache_ok = legacy_cache_ok   # also accept records keyed without max_tokens (pre-seeded v2 caches)
         self.cache: dict[str, dict] = {}
         if self.cache_path.exists():
             for line in self.cache_path.read_text().splitlines():
@@ -111,18 +114,23 @@ class AnthropicBackend:
 
     def generate_sql(self, question: str, schema_doc: str) -> LLMResult:
         user = f"{schema_doc}\n\nQuestion: {question}\nSQL:"
-        k = hashlib.sha256(f"{self.model}\n{SYSTEM_PROMPT}\n{user}".encode()).hexdigest()
+        base = f"{self.model}\n{self.system_prompt}\n{user}"
+        k_legacy = hashlib.sha256(base.encode()).hexdigest()
+        # the key includes max_tokens unless it is the historical default (300), so old caches keep working
+        k = k_legacy if self.max_tokens == 300 else hashlib.sha256(f"{base}\nmax_tokens={self.max_tokens}".encode()).hexdigest()
         rec = self.cache.get(k)
+        if rec is None and self.legacy_cache_ok:
+            rec = self.cache.get(k_legacy)
         if rec is None:
             self.ledger.check()
             t0 = time.perf_counter()
             resp = self._transport({"model": self.model, "max_tokens": self.max_tokens,
-                                    "system": SYSTEM_PROMPT, "messages": [{"role": "user", "content": user}]})
+                                    "system": self.system_prompt, "messages": [{"role": "user", "content": user}]})
             lat = time.perf_counter() - t0
             text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
             u = resp.get("usage", {})
             rec = {"k": k, "text": text, "in": int(u.get("input_tokens", 0)), "out": int(u.get("output_tokens", 0)),
-                   "lat": lat}
+                   "lat": lat, "stop": resp.get("stop_reason"), "max_tokens": self.max_tokens}
             self.ledger.add(rec["in"] * self.p_in + rec["out"] * self.p_out)
             self.cache[k] = rec
             with self.cache_path.open("a") as f:
@@ -130,8 +138,28 @@ class AnthropicBackend:
             self.misses += 1
         else:
             self.hits += 1
-        return LLMResult(extract_sql(rec["text"]), rec["in"], rec["out"], measured_latency=rec["lat"],
+        # an answer cut off at max_tokens is incomplete: return blank SQL so the agent treats it as a failure
+        sql = "" if rec.get("stop") == "max_tokens" else extract_sql(rec["text"])
+        return LLMResult(sql, rec["in"], rec["out"], measured_latency=rec["lat"],
                          cost_usd=rec["in"] * self.p_in + rec["out"] * self.p_out)
 
     def generate_answer(self, question: str, rows) -> LLMResult:
         return LLMResult("", 0, 0, measured_latency=0.0, cost_usd=0.0)
+
+
+TOTAL_BUDGET_USD = 5.0   # hard ceiling across ALL real-LLM runs of this project (every results/real/spend*.json ledger)
+
+
+def spent_elsewhere(real_dir: Path, own_ledger: Path) -> float:
+    """Sum of the estimated spend recorded in every OTHER ledger file (spend*.json) in `real_dir`."""
+    own = Path(own_ledger).resolve()
+    tot = 0.0
+    for p in Path(real_dir).glob("spend*.json"):
+        if p.resolve() != own:
+            tot += json.loads(p.read_text()).get("usd", 0.0)
+    return tot
+
+
+def effective_cap(requested: float, real_dir: Path, own_ledger: Path, total: float = TOTAL_BUDGET_USD) -> float:
+    """Cap for this ledger so that all ledgers together never exceed `total` USD."""
+    return max(0.0, min(requested, total - spent_elsewhere(real_dir, own_ledger)))

@@ -1,159 +1,63 @@
-\ChapterOpen{5}{Implementation}{Implementation}
-\label{ch:impl}
+\ChapterOpen{5}{Conclusion}{Conclusion}
+\label{ch:concl}
+\section{Summary of Findings}
+This project designed and evaluated a drift-aware evolving memory for LLM-based text-to-SQL agents. The memory stores typed-slot SQL templates, assigns each a Beta-posterior confidence, routes queries to direct reuse, quick validation or full LLM reasoning, and detects schema and data drift with column-level fingerprints so that only dependent entries are invalidated. On DriftBench (simulated LLM, 10 seeds $\times$ 2000 queries) the system reached 98.7\% execution accuracy while using 69.1\% fewer tokens than a no-memory agent (155 vs.\ 501 tokens per query) and keeping wrong reuse at 0.83\%. It was more accurate than a raw-similarity cache (+28.6 points) and static templates (+16.3 points), and used 15.7\% fewer tokens than a full-flush policy at comparable accuracy. Ablations showed that fine-grained invalidation is the decisive component. A small real-LLM validation (Claude Haiku 5.5, 3 seeds $\times$ 250 queries) showed 69.8\% fewer tokens and 83.4\% lower latency at 99.4\% accuracy (4 seeds $\times$ 250 queries), with wide confidence intervals for the baselines. On five real Spider databases and four real BIRD databases (simulated LLM) the method kept accuracy at 97.8\% and 97.1\% with about 60\% and 52\% fewer tokens than no memory, and 19.3\% and 17.0\% fewer tokens than full flushing, but its token advantage over the feedback-only template memory did not replicate (+2.0\% and +1.8\%); on BIRD the accuracy difference to that baseline (+0.41 points) includes zero. A small run of the real LLM on four Spider databases (2 seeds $\times$ 60 queries per database) gave 39.8\% fewer tokens and 63.4\% lower latency than no memory but was inconclusive on accuracy, because the model itself reached only about 73\% and the confidence intervals overlap.
 
-\section{Development Environment}
-The system is implemented in Python and uses only a small set of open-source libraries. Table~\ref{tab:env} summarises the environment.
+\section{Achievement of Objectives}
+Table~\ref{tab:objectives} lists the project objectives set in Chapter~\ref{ch:intro} and their status.
 
-\begin{table}[htbp]
-\centering
-\caption{Development environment.}
-\label{tab:env}
-\small
-\begin{tabular}{p{4cm}p{8.5cm}}
+\begin{table}[H]\centering\small\setstretch{1.15}
+\caption{Objectives and their status.}\label{tab:objectives}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X}
 \toprule
-Item & Details\\
-\midrule
-Language & Python 3.10 in a project-local virtual environment (\texttt{.venv})\\
-Libraries & NumPy (hashing, vectors, statistics), Matplotlib (figures and diagrams), pytest (tests)\\
-Database & SQLite through Python's standard \texttt{sqlite3} module\\
-LLM access & Simulated backend (default); Anthropic Messages API backend (optional, key from environment variable)\\
-Document preparation & \LaTeX{} (MiKTeX), BibTeX with IEEE style\\
-Version control & Git, hosted on GitHub\\
-Operating system & Windows 11\\
-Hardware & [CPU, RAM and GPU details of the development machine -- to be filled in]\\
+\textbf{Objective} & \textbf{Outcome}\\\midrule
+Design a drift-aware memory & Achieved: typed-slot templates, confidence tiers, fingerprint-based invalidation, decay, feedback and eviction (package \texttt{driftmem}).\\
+Build DriftBench & Achieved: synthetic SQLite benchmark with 76 skeletons, paraphrases, Zipf popularity and six drift types (benign, loud, silent).\\
+Compare against baselines & Achieved: NoMemory, GPTCache-style, StaticTemplate (our re-implementation), +FB and FullFlush; 10 seeds with paired bootstrap.\\
+Evaluate ablations and sensitivity & Achieved: component ablations, poll interval, thresholds, encoder noise, LLM error rate, no-drift control. Some components showed no measurable effect.\\
+Validate on a real LLM & Achieved at small scale: Claude Haiku 5.5 on the synthetic benchmark (4 seeds, 250 queries) and on four real Spider databases (E11, corrected run: 2 seeds, 60 queries per database); about 44\% fewer tokens at the accuracy of the no-memory agent, but inconclusive on accuracy and with higher wrong reuse than FullFlush; total real-LLM spend about \$4.6 of a \$5 limit\\
+Evaluate on real databases & Achieved for single-SELECT questions: five real Spider dev databases (E9) and four real BIRD dev databases (E10) with injected drift and a simulated LLM, plus a small real-LLM run on Spider (E11). Complex queries, more databases and a larger real-LLM run on real databases remain open.\\
+Write a research paper & Achieved: 10-page IEEE-format manuscript; author details and venue selection pending.\\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabularx}\end{table}
 
-\section{Project Execution}
-\subsection{Architecture and code organisation}
-The implementation is a Python package named \texttt{driftmem} under \texttt{src/}. All compared systems are instances of one \texttt{Agent} class that differ only in an \texttt{AgentConfig} data object, which guarantees that every comparison isolates the memory policy. The modules are listed in Table~\ref{tab:modules}.
+\section{Learning Outcomes}
+This section summarises what the team learned while carrying out the project.
 
-\begin{table}[htbp]
-\centering
-\caption{Modules of the \texttt{driftmem} package.}
-\label{tab:modules}
-\small
-\begin{tabular}{p{3.2cm}p{9.3cm}}
-\toprule
-Module & Responsibility\\
-\midrule
-\texttt{vocab.py} & Table and column vocabulary, synonyms, concept lexicon of the synthetic enterprise schema\\
-\texttt{db.py} & SQLite database construction, drift injection (rename column/table, unit change, value recode, add column, data growth), column fingerprints, schema documentation\\
-\texttt{workload.py} & Question skeletons, paraphrases, gold-SQL generation, workload sampling with Zipf popularity\\
-\texttt{nlp.py} & Slot extraction, intent classification, structural signature, concept and raw encoders\\
-\texttt{llm.py} & LLM result type, simulated noisy-oracle LLM, token counter, latency and cost model, response templates\\
-\texttt{llm\_real.py} & Real-LLM backend using the Anthropic Messages API, spend ledger and budget cap, response cache, SQL extraction\\
-\texttt{memory.py} & Memory entries, SQL templatisation and instantiation, dependency extraction, empty-result check, search, replace, evict, invalidate, flush\\
-\texttt{agent.py} & The agent: configuration flags, per-query pipeline, schema polling, feedback handling\\
-\texttt{systems.py} & Named baseline systems, the proposed system, and ablation variants\\
-\texttt{runner.py} & Experiment harness: gold answers, result comparison, per-run records and summaries\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The \texttt{experiments/} folder contains the scripts that produce all results: \texttt{tune.py} (threshold tuning on validation seeds), \texttt{run\_experiments.py} (all simulated experiments, resumable and parallel over seeds), \texttt{run\_real\_llm.py} (real-LLM validation with the spend cap), \texttt{make\_figures.py} and \texttt{make\_tables.py} (figures and \LaTeX{} tables for the paper), and \texttt{make\_diagrams.py} (architecture diagrams for this report). Results are written as JSON under \texttt{results/}.
-
-\subsection{Per-query execution}
-For each query the agent (1) parses the question, (2) every $P$ queries polls the catalogue and invalidates affected entries, (3) searches the memory and computes the confidence, (4) takes the direct, validate or LLM path, (5) executes the SQL and, if the reused SQL fails or is rejected, falls back to the LLM, (6) produces the response, (7) stores or replaces a template after an LLM call, and (8) applies feedback and decay. The runner then compares the result with the gold result and logs one record per query: path taken, correctness, tokens, latency and invalidation counts.
-
-\subsection{How to run}
-The commands below, run from the project root, reproduce the work.
-\begin{lstlisting}[language=bash,numbers=none]
-python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m pytest tests -q
-.venv/Scripts/python.exe experiments/tune.py
-.venv/Scripts/python.exe experiments/run_experiments.py --exp all
-.venv/Scripts/python.exe experiments/make_figures.py
-.venv/Scripts/python.exe experiments/make_tables.py
-\end{lstlisting}
-{\sloppy (\texttt{--exp E1 E2 \dots} runs a subset, and \texttt{--quick} is a small smoke test.) The real-LLM validation additionally requires an API key in the environment variable \texttt{ANTHROPIC\_API\_KEY}; the script refuses a spend cap above 2 US dollars.\par}
-
-\section{Testing and Validation}
-Testing is automated with pytest; 11 tests pass (Table~\ref{tab:tests}). Seven tests in \texttt{test\_core.py} check the core logic and four in \texttt{test\_real\_backend.py} check the real-LLM backend without network access.
-
-\begin{table}[htbp]
-\centering
-\caption{Automated tests.}
-\label{tab:tests}
-\small
-\begin{tabular}{p{5.6cm}p{7cm}}
-\toprule
-Test & What it verifies\\
-\midrule
-Intent and slot round trip & Parser extracts the right intent and slot values\\
-Gold SQL on a fresh database & Every skeleton's gold SQL executes\\
-Parameterise round trip & Template re-instantiation reproduces the original SQL and generalises to new literals\\
-Silent drift changes results & Unit change and recode alter results without errors, so they are genuinely silent\\
-Rename is loud; fingerprints detect changes & Renames raise errors; fingerprints change for each harmful drift and not for benign ones\\
-End-to-end smoke and determinism & A short run completes and repeats identically for the same seed\\
-Signature stability & Fingerprint is stable across paraphrases and distinct across skeletons\\
-Extract SQL & Real-backend output parser handles code fences and plain text\\
-Cache and ledger & Response cache and spend ledger behave correctly\\
-Budget cap & Calls are refused once the cap would be exceeded\\
-Missing key refused & Backend refuses to start without the environment variable\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Beyond unit tests, validity of the experiments is protected in three ways. First, \emph{determinism}: all randomness is seeded, so any run can be repeated exactly. Second, the \emph{round-trip check} in the templatiser rejects malformed templates at storage time. Third, \emph{paired design}: every system sees the same workload, drift and LLM-error draws, so differences reflect policy and not luck. The no-drift control and ablation experiments check that safety components do not cost accuracy or tokens when nothing changes, and that each component's contribution is measured separately.
-
-\section{Timeline}
-The activities followed the phases in Table~\ref{tab:timeline}. Exact dates are to be completed by the team.
-
-\begin{table}[htbp]
-\centering
-\caption{Project phases and schedule.}
-\label{tab:timeline}
-\small
-\begin{tabular}{p{1.6cm}p{6.6cm}p{4cm}}
-\toprule
-Phase & Activity & Period\\
-\midrule
-1 & Problem understanding and literature survey & [dates]\\
-2 & Choice of novelty (drift-aware evolving memory) and research plan & [dates]\\
-3 & Implementation of database, benchmark, agent and baselines & [dates]\\
-4 & Testing, tuning of thresholds on validation seeds & [dates]\\
-5 & Experiments, statistics, figures and tables & [dates]\\
-6 & Real-LLM validation under spend cap & [dates]\\
-7 & Paper and thesis writing, reference verification & [dates]\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Resource Allocation}
-\begin{itemize}[noitemsep]
-  \item \textbf{Compute.} All simulated experiments run on a single personal computer on CPU; seeds are parallelised with a process pool. No GPU is needed because the LLM and encoder are simulated.
-  \item \textbf{API budget.} The real-LLM validation was limited to 2 US dollars; the estimated spend was 1.96 dollars of that cap.
-  \item \textbf{Software.} Only free and open-source tools are used (Python, NumPy, Matplotlib, pytest, SQLite, \LaTeX{}, Git).
-  \item \textbf{People.} Work was carried out by the project team [names and individual contributions to be filled in] under the guidance of the supervisor.
+\subsection{Skills Developed}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Software engineering in Python:} designing the \texttt{driftmem} package (Table~\ref{tab:modules}) so that every compared system is a configuration of one \texttt{Agent} class; writing 23 \texttt{pytest} tests; using virtual environments and Git/GitHub.
+\item \textbf{Text-to-SQL and SQLite:} turning SQL into typed-slot templates with a round-trip check, extracting the tables and columns a query depends on, using \texttt{EXPLAIN} for quick validation, and injecting schema and data drift (rename, unit change, value recode, added column, data growth).
+\item \textbf{Memory and cache design:} Beta-posterior confidence, confidence tiers, half-life decay, feedback updates, score-based eviction and column-fingerprint invalidation, and why each is needed or, as the ablation showed, sometimes not measurably needed.
+\item \textbf{Statistics and experimental methodology:} seeded and paired experiments, disjoint validation and test seeds, 95\% confidence intervals with $t$ critical values, paired bootstrap, ablations and sensitivity sweeps, and spotting a benchmark flaw (drift events aligned with the polling grid).
+\item \textbf{LLM API engineering and budgeting:} calling the Anthropic Messages API with the key read only from an environment variable, a spend ledger with a hard \$2 cap, a shared response cache, and mock-transport tests so the code could be tested at no cost.
+\item \textbf{Technical writing:} producing an IEEE-format paper and this report in \LaTeX{} with BibTeX, with figures and tables generated by scripts, and verifying references against their original sources.
 \end{itemize}
 
-\section{Challenges Faced}
-\begin{enumerate}[noitemsep]
-  \item \textbf{Near-miss template reuse.} Even with a perfect LLM, about 4\% of reused answers were wrong because templates for similar questions (sum versus average in a join, region versus segment, amount versus quantity) were close in embedding space. The fix was the structural fingerprint gate. A first version that sorted the fingerprint terms failed a uniqueness test, so the final fingerprint preserves term order. The gate was also given to every template baseline so that the comparison stays fair.
-  \item \textbf{Polling-interval experiment showed no effect.} All drift events fell on multiples of 25 queries, exactly on the polling grid, so detection delay was always zero. The events were shifted by small offsets and the tuning and experiments were re-run.
-  \item \textbf{Real-LLM API change.} The first real call failed because the \texttt{temperature} parameter is deprecated for the chosen model; it was removed from the request. A test-budget bug (reserve larger than the test cap) was fixed by lowering the reserve.
-  \item \textbf{Environment problems.} The default Python was an MSYS2 build that could not install NumPy, so a virtual environment was created from a standard Python 3.10 installation. The newest pytest crashed with an internal error and was pinned to a version below 8.4.
-  \item \textbf{Table layout.} Wide result tables overflowed the two-column paper format and were wrapped with automatic resizing.
-  \item \textbf{Credential safety.} API keys had to be kept out of files and logs; the code reads only an environment variable and a search of the project folder confirmed that no key is stored.
-\end{enumerate}
+\subsection{Knowledge Gained}
+We learned how text-to-SQL agents work and why repeated LLM reasoning is expensive; how caching and memory approaches (semantic caches, plan caches, template memories) work and where they fail; why schema drift (renamed objects, unit changes, recoded values) makes cached SQL silently wrong; and how to reason about trade-offs between cost, accuracy and monitoring overhead (Section~\ref{sec:real} and Table~\ref{tab:poll} in Chapter~\ref{ch:result}). We also learned the difference between a simulated evaluation and an evaluation with a real model, and how to report limitations honestly, for example that the apparent advantage over a no-memory agent in the simulation is an artefact.
 
-\section{Success Factors}
-\begin{itemize}[noitemsep]
-  \item A single configurable agent class, which kept all comparisons fair and made ablations easy.
-  \item A seeded, fully reproducible benchmark with controllable drift, including silent drift that a plain cache cannot detect.
-  \item Tuning on validation seeds disjoint from test seeds, and statistical reporting with confidence intervals and paired bootstrap.
-  \item Early diagnostic runs with a perfect (error-free) LLM, which exposed the near-miss reuse problem, and a determinism test that keeps every run repeatable.
-  \item A hard spend cap and mock-transport tests that allowed real-LLM code to be tested without cost.
+\subsection{Professional Development}
+The project involved literature review of recent papers, verification of references against their original sources, planning work in phases, and presenting results with appropriate statistical care. Working with a budget cap on API usage taught cost-aware experimentation. Working under the guidance of Dr.\ J.\ P.\ Patra and responding to review comments improved communication skills. \textit{[Prabhat Kumar Singh, Vidhirani Netam and Suman Kumar may add specific details about their individual roles here.]}
+
+\section{Implications and Recommendations}
+For practitioners building memory for SQL agents: (1) store reusable SQL as typed-slot templates, not raw question--answer pairs; (2) track the columns each entry depends on and monitor their fingerprints, rather than flushing everything or waiting for user complaints; (3) include silent drift (unit changes, recodings) in tests, since errors do not occur there; (4) choose the polling interval according to the acceptable window of stale answers. Savings should be measured together with wrong-reuse rate, never tokens alone.
+
+\section{Future Scope}\label{sec:future-scope}
+\begin{itemize}[leftmargin=*]
+\item Extend the real-database study (so far five Spider and four BIRD dev databases, single-SELECT questions, mostly a simulated LLM) to more databases and the full dev sets, to multi-table and nested SQL, to enterprise-style benchmarks such as Spider~2.0, and above all to a larger real-LLM run on real databases (E11 used only 2 seeds of 60 queries per database and is inconclusive on accuracy).
+\item Run more seeds and more real-LLM trials with several models to tighten confidence intervals and to observe correlated model errors.
+\item Replace the lexical concept encoder with learned embeddings and study their noise sensitivity.
+\item Extend to multi-user and multi-tenant settings, shared memories and access control.
+\item Study when decay, confidence tiers and validation matter, using longer runs and harder workloads.
+\item Compare directly against the published MEM-SQL and AgentSM systems when their code and benchmarks are available.
 \end{itemize}
 
-\section{Lessons Learned}
-\begin{itemize}[noitemsep]
-  \item An evaluation must be able to fail: the poll-interval experiment taught us that a benchmark can hide the very effect it is meant to measure if drift events align with the monitoring schedule.
-  \item Safety and savings trade off, but they can be reconciled: invalidating at column granularity keeps savings that a full flush throws away.
-  \item Simulated components are useful for controlled studies but introduce artefacts, such as the memory system appearing more accurate than the LLM itself, which must be reported and not exploited.
-  \item Reproducibility practices (seeds, a pinned test dependency, scripts for every figure and table) save time when results must be regenerated after a design change.
-  \item Reading primary sources before claiming novelty is essential; verifying references uncovered several details that differed from memory.
-\end{itemize}
+\section{Personal Reflections}
+\subsection{Personal Growth}
+The project required persistence in debugging (for example, tracing why a poll-interval experiment showed no effect to the alignment of drift events with the polling grid), self-directed learning of unfamiliar tools, time management across coding, experiments and writing, and honesty in reporting results that did not support initial expectations (components with no measurable effect).
+
+\subsection{Future Application}
+The skills and the memory design can be applied to enterprise analytics assistants, business-intelligence chatbots and other LLM agents that repeatedly answer similar questions over changing data sources. The experimental framework (drift injection, paired statistics) can be reused to evaluate other cache or memory mechanisms. The work also provides a base for further research and a conference paper.
+\section{Concluding Remarks}
+Memory makes LLM agents cheaper, but only if it stays correct when the database changes. Our results show that tracking what each memory entry depends on gives most of the savings of reuse with a small fraction of the errors. The conclusions are bounded by the synthetic benchmark, small real-LLM experiments, and Spider and BIRD studies that use a simulated LLM and simple questions; we regard a larger real-LLM study on real databases with complex queries as the main next step.

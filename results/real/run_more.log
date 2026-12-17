@@ -1,0 +1,5 @@
+﻿seed=3 NoMemory           EX=0.976 tok=743 sqlcalls/q=1.00 wrong_reuse/q=0.000 lat=2.92s  spent=$0.668  (330s)
+seed=3 StaticTemplate+FB  EX=0.908 tok=178 sqlcalls/q=0.26 wrong_reuse/q=0.092 lat=0.37s  spent=$0.668  (1s)
+seed=3 FullFlush          EX=0.996 tok=385 sqlcalls/q=0.54 wrong_reuse/q=0.000 lat=0.81s  spent=$0.668  (1s)
+seed=3 Ours               EX=1.000 tok=196 sqlcalls/q=0.28 wrong_reuse/q=0.000 lat=0.42s  spent=$0.668  (1s)
+total estimated spend: $0.668 of $0.80

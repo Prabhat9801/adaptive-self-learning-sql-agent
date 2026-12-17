@@ -5,6 +5,11 @@ Usage (key from the environment only; never pass it on the command line):
     python experiments/run_real_llm.py --model claude-haiku-5-5 --n 300 --seeds 0,1,2 --cap 2.0
     python experiments/run_real_llm.py --smoke      # 10 queries, ~$0.02, to check the setup
 
+More seeds later (keeps the earlier ledger/results untouched; ~0.65 USD per seed of 250 queries at the conservative cap prices):
+    python experiments/run_real_llm.py --seeds 3,4 --n 250 --cap 1.4 --ledger results/real/spend_more.json --out results/real/real_llm_more.json
+The cap is clipped to 5 USD minus the spend recorded in every other results/real/spend*.json, so all runs together stay <= 5 USD.
+python experiments/make_real_table.py then merges results/real/real_llm*.json (seeds de-duplicated).
+
 Only SQL generation is sent to the model. Identical prompts are cached and shared between systems (same question
 and schema state), so each (seed, query) pair is paid for at most once across systems.
 """
@@ -19,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from driftmem.llm_real import AnthropicBackend, BudgetExceeded, SpendLedger  # noqa: E402
+from driftmem.llm_real import AnthropicBackend, BudgetExceeded, SpendLedger, effective_cap  # noqa: E402
 from driftmem.runner import run_system  # noqa: E402
 from driftmem.systems import main_systems  # noqa: E402
 
@@ -36,12 +41,17 @@ def main():
     ap.add_argument("--price-in", type=float, default=3.0, help="USD per 1M input tokens used for the cap")
     ap.add_argument("--price-out", type=float, default=15.0, help="USD per 1M output tokens used for the cap")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--ledger", default=None, help="spend ledger path (default results/real/spend.json)")
+    ap.add_argument("--out", default=None, help="results file (default results/real/real_llm.json)")
     a = ap.parse_args()
     if a.cap > 2.0:
-        sys.exit("refusing: cap above the 2 USD agreed budget")
+        sys.exit("refusing: cap above 2 USD per invocation")
     n, seeds = (10, [0]) if a.smoke else (a.n, [int(x) for x in a.seeds.split(",")])
     OUT.mkdir(parents=True, exist_ok=True)
-    ledger = SpendLedger(OUT / "spend.json", a.cap)
+    ledger_path = Path(a.ledger) if a.ledger else OUT / "spend.json"
+    # the whole project stays within 5 USD: clip the cap by what the OTHER ledgers already spent
+    cap = effective_cap(a.cap, OUT, ledger_path) if (a.ledger and not a.smoke) else a.cap
+    ledger = SpendLedger(ledger_path, cap)
     backend_holder = {}
 
     def factory(db):
@@ -49,7 +59,7 @@ def main():
         backend_holder["b"] = b
         return b
 
-    res_path = OUT / ("smoke.json" if a.smoke else "real_llm.json")
+    res_path = OUT / "smoke.json" if a.smoke else (Path(a.out) if a.out else OUT / "real_llm.json")
     results = json.loads(res_path.read_text()) if res_path.exists() else {"runs": []}
     done = {(r["system"], r["seed"]) for r in results["runs"]}
     systems = main_systems()
@@ -76,10 +86,10 @@ def main():
         if stopped:
             break
     results["meta"] = {"model": a.model, "n": n, "seeds": seeds, "spend_usd_est": round(ledger.total, 4),
-                       "cap_usd": a.cap, "price_in_per_m": a.price_in, "price_out_per_m": a.price_out,
+                       "cap_usd": cap, "price_in_per_m": a.price_in, "price_out_per_m": a.price_out,
                        "stopped_by_cap": stopped}
     res_path.write_text(json.dumps(results))
-    print("total estimated spend: $%.3f of $%.2f" % (ledger.total, a.cap))
+    print("total estimated spend: $%.3f of $%.2f" % (ledger.total, cap))
 
 
 if __name__ == "__main__":

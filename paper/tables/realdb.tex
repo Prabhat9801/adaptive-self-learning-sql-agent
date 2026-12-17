@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{E9: five real Spider dev databases with injected drift (simulated oracle LLM, 5 seeds $\times$ 800 queries; mean $\pm$ 95\% CI). Last two columns: paired-bootstrap change of \sys{} relative to the row's system (negative tokens = \sys{} uses fewer).}
+\label{tab:realdb}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+System & EX (\%) & Tokens/q & Wrong reuse (\%) & $\Delta$EX of \sys{} (pp) & $\Delta$tokens of \sys{} (\%) \\
+\midrule
+NoMemory & 97.2 $\pm$ 0.8 & 533 $\pm$ 9 & 0.0 & $+0.6$ [$-0.4$, $+1.5$] & $-59.9$ [$-62.4$, $-57.4$] \\
+GPTCache-style & 66.7 $\pm$ 4.2 & 216 $\pm$ 12 & 39.4 $\pm$ 5.0 & $+31.1$ [$+27.3$, $+34.7$] & $+5.7$ [$-5.5$, $+18.9$] \\
+StaticTemplate & 83.7 $\pm$ 2.1 & 195 $\pm$ 16 & 18.0 $\pm$ 2.4 & $+14.1$ [$+10.7$, $+17.9$] & $+4.3$ [$+3.0$, $+6.0$] \\
+StaticTemplate+FB & 95.5 $\pm$ 0.9 & 199 $\pm$ 15 & 4.6 $\pm$ 1.0 & $+2.3$ [$+1.2$, $+3.3$] & $+2.0$ [$+1.1$, $+2.9$] \\
+FullFlush & 96.7 $\pm$ 1.7 & 261 $\pm$ 12 & 3.5 $\pm$ 2.0 & $+1.2$ [$-0.0$, $+2.4$] & $-19.3$ [$-22.8$, $-16.0$] \\
+\sys{} & 97.8 $\pm$ 1.1 & 203 $\pm$ 15 & 2.0 $\pm$ 1.5 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}

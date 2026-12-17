@@ -21,3 +21,9 @@ thesis/*.lot
 thesis/*.bbl
 thesis/*.blg
 thesis/chapters/*.aux
+
+# real-database experiment (E9) raw downloads
+data/
+
+# university format templates (not part of the repo)
+MInor_Thesis_format/

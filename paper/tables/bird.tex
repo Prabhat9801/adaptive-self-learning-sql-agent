@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{E10: four real BIRD dev databases with injected drift (simulated oracle LLM, 5 seeds $\times$ 800 queries; mean $\pm$ 95\% CI). Last two columns: paired-bootstrap change of \sys{} relative to the row's system (negative tokens = \sys{} uses fewer).}
+\label{tab:bird}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+System & EX (\%) & Tokens/q & Wrong reuse (\%) & $\Delta$EX of \sys{} (pp) & $\Delta$tokens of \sys{} (\%) \\
+\midrule
+NoMemory & 95.4 $\pm$ 1.1 & 1446 $\pm$ 14 & 0.0 & $+1.67$ [$+0.89$, $+2.38$] & $-51.7$ [$-56.4$, $-47.0$] \\
+GPTCache-style & 66.7 $\pm$ 6.4 & 742 $\pm$ 90 & 52.4 $\pm$ 7.3 & $+30.3$ [$+24.9$, $+36.1$] & $+1.3$ [$-11.5$, $+15.9$] \\
+StaticTemplate & 93.5 $\pm$ 3.2 & 695 $\pm$ 169 & 8.1 $\pm$ 5.6 & $+3.54$ [$+1.84$, $+6.06$] & $+2.5$ [$+1.0$, $+4.3$] \\
+StaticTemplate+FB & 96.6 $\pm$ 0.8 & 702 $\pm$ 165 & 2.8 $\pm$ 1.0 & $+0.41$ [$-0.29$, $+1.00$] & $+1.8$ [$+0.8$, $+2.8$] \\
+FullFlush & 94.9 $\pm$ 2.4 & 857 $\pm$ 158 & 5.4 $\pm$ 3.2 & $+2.16$ [$+0.84$, $+3.63$] & $-17.0$ [$-19.2$, $-14.9$] \\
+\sys{} & 97.1 $\pm$ 1.3 & 720 $\pm$ 165 & 2.0 $\pm$ 1.8 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}

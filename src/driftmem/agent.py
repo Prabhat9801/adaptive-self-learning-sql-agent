@@ -67,8 +67,9 @@ class Record:
 
 
 class Agent:
-    def __init__(self, cfg: AgentConfig):
+    def __init__(self, cfg: AgentConfig, parse_fn=None):
         self.cfg = cfg
+        self.parse = parse_fn or nlp.parse   # pluggable question parser (default: DriftBench grammar)
         self.mem = Memory(cfg.capacity)
         self.enc = nlp.ConceptEncoder(cfg.sigma)
         self.raw = nlp.RawEncoder()
@@ -156,7 +157,7 @@ class Agent:
         rec = Record(t=t, intent=q.skel.intent)
         t0 = time.perf_counter()
         self._poll(t, db)
-        parsed = nlp.parse(q.text)
+        parsed = self.parse(q.text)
         cand, sim, tier, reuse_sql, vec = None, 0.0, None, None, None
         hl = c.half_life if c.decay else 0.0
 
@@ -208,7 +209,9 @@ class Agent:
             rec.sql_in, rec.sql_out, rec.llm_calls = r.in_tokens, r.out_tokens, rec.llm_calls + 1
             rec.llm_latency += r.latency
             rec.cost += r.cost
-            ok, res = db.run(r.text)
+            # blank / whitespace-only SQL (e.g. a truncated real-LLM answer) is a FAILED generation:
+            # never executed as a zero-row success, never stored in memory
+            ok, res = db.run(r.text) if (r.text or "").strip() else (False, None)
             rec.path = "llm"
             if ok:
                 sql, rows = r.text, res
