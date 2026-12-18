@@ -129,3 +129,19 @@ Schema polling and tier selection (\texttt{src/driftmem/agent.py}):
     conf = sim * cand.posterior(c.prior_a, c.prior_b)
     tier = "direct" if conf >= c.theta_hi else ("validate" if conf >= c.theta_lo else None)
 \end{lstlisting}
+
+\section*{Appendix E: Glossary of Key Terms}
+\begin{description}[leftmargin=3.2cm,style=nextline,itemsep=2pt]
+\item[Schema drift] A change in the database (column renamed, type or scale changed, values replaced) after which previously valid SQL may be wrong.
+\item[Benign, loud, silent drift] Benign: harmless change; loud: SQL fails with an error; silent: SQL still runs but returns wrong results.
+\item[Template and slot] A stored SQL query with its literal values replaced by typed placeholders (\texttt{:p0}, \texttt{:p1}) so it can be reused for similar questions.
+\item[Structural signature] A fingerprint of the question's structure used to decide whether a stored template may apply.
+\item[Column fingerprint] A small summary of a column (type, range, value set) polled periodically to detect drift.
+\item[Fine-grained invalidation] Removing only the memory entries that depend on a changed column instead of flushing the whole memory.
+\item[Confidence and decay] A Beta-posterior estimate of a template's reliability that grows with successes and fades with time.
+\item[Three-tier decision] Direct reuse, validate-then-reuse, or call the LLM, chosen by the confidence value.
+\item[EX (execution accuracy)] Fraction of answers whose query result equals the gold result.
+\item[Wrong reuse] A stored answer reused although it is no longer correct.
+\item[GPTCache] An open-source semantic cache for LLM responses, used as a baseline (real library in E12).
+\item[DriftBench] The benchmark generator introduced in this work.
+\end{description}

@@ -418,6 +418,24 @@ Table~\ref{tab:phases} and Table~\ref{tab:objectives} describe what was done; th
   \item \textbf{Attribution.} Related work and ideas of other researchers are cited in the references.
 \end{itemize}
 
+\subsection{Risk Assessment}
+\begin{table}[H]
+\centering\small\setstretch{1.1}
+\caption{Project risks and mitigation.}\label{tab:risk}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}Xp{4.6cm}@{}}
+\toprule
+\textbf{Risk} & \textbf{Impact} & \textbf{Mitigation}\\
+\midrule
+API key leakage & Unauthorised spend or misuse of the account & Key read only from an environment variable; never written to files, logs or the repository; the exposed key is revoked after use.\\
+Overspending on the real LLM & Experiment stops or budget exceeded & Hard total cap enforced in the scripts (2, later 5 US dollars) with spend ledgers.\\
+Simulated LLM bias & Results look better than a real model would give & Real-LLM validations (E8, E11) reported separately; limitations stated.\\
+Slow drift monitor & Wrong reuse before drift is noticed (E13) & Reported as a limitation; \texttt{verify} extension and faster polling suggested.\\
+Benchmark licences & Misuse of Spider or BIRD data & Public research benchmarks used only for evaluation; data not redistributed (kept out of the repository).\\
+Use of AI assistance & Unclear authorship of code or text & Declared in the Acknowledgement; every result is reproducible from the scripts and was checked by the team.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Limitations}
 \begin{itemize}[noitemsep]
   \item The LLM is simulated in the ten-seed experiments. Because its errors are independent across queries, a memory system can appear slightly more accurate than calling the LLM every time; this is an artefact of the simulator and not a real effect.
