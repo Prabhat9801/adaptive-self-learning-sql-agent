@@ -62,5 +62,6 @@ The project required persistence in debugging (for example, tracing why a poll-i
 
 \subsection{Future Application}
 The skills and the memory design can be applied to enterprise analytics assistants, business-intelligence chatbots and other LLM agents that repeatedly answer similar questions over changing data sources. The experimental framework (drift injection, paired statistics) can be reused to evaluate other cache or memory mechanisms. The work also provides a base for further research and a conference paper.
+
 \section{Concluding Remarks}
-Memory makes LLM agents cheaper, but only if it stays correct when the database changes. Our results show that tracking what each memory entry depends on gives most of the savings of reuse with a small fraction of the errors. The conclusions are bounded by the synthetic benchmark, small real-LLM experiments, and Spider and BIRD studies that use a simulated LLM and simple questions; we regard a larger real-LLM study on real databases with complex queries as the main next step.
+Memory makes LLM agents cheaper, but only if it stays correct when the database changes. Tracking what each memory entry depends on gives most of the savings of reuse with a small fraction of the errors. A larger real-LLM study is the next step.
