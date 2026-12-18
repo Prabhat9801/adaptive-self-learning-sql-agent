@@ -43,10 +43,10 @@
 
 % header / footer
 \newcommand{\hdrbox}{\parbox[c]{0.95\textwidth}{\centering\raisebox{-0.45\height}{\includegraphics[height=1.2cm]{figures/csvtu_logo.png}}\hspace{0.6em}\parbox[c]{0.78\textwidth}{\centering\small\bfseries\Dept\\ \DeptSub\\ \Univ, \City}}}
-\fancypagestyle{front}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\color{blue!60!black}\leaders\hrule height \headrulewidth\hfill}}}
+\fancypagestyle{front}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\leaders\hrule height \headrulewidth\hfill}}}
 \fancypagestyle{main}{\fancyhf{}\fancyhead[L]{\small\itshape\ShortTitle}\fancyhead[R]{\small\itshape\leftmark}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}}
 \renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
-\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\color{blue!60!black}\leaders\hrule height \headrulewidth\hfill}}}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\hdrbox}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{1.2pt}\renewcommand{\headrule}{\hbox to\headwidth{\leaders\hrule height \headrulewidth\hfill}}}
 
 % chapter divider page + chapter
 \newcommand{\ChapterDivider}[2]{%
