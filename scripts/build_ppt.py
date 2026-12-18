@@ -3,6 +3,7 @@ from pptx import Presentation
 from pptx.util import Emu, Pt, Inches
 from pptx.dml.color import RGBColor
 
+import os; os.makedirs(".pptimg",exist_ok=True)
 FIG="thesis/figures/"
 for n in ("arch","decision_flow","F3_pareto_tokens_vs_accuracy","F5_ablation","F1_rolling_accuracy"):
     pymupdf.open(FIG+n+".pdf")[0].get_pixmap(dpi=170).save(f".pptimg/{n}.png")
