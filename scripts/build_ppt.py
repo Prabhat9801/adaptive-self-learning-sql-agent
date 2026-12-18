@@ -161,11 +161,12 @@ rows=[["Phase","Status"],
 ["Study, literature survey, novelty selection","Done"],
 ["Design and implementation (driftmem, DriftBench)","Done, 32 tests pass"],
 ["Experiments E1-E13 (synthetic, Spider, BIRD, real LLM, GPTCache, stress)","Done"],
-["Research paper (12 pages) and thesis","Written; paper not yet submitted"],
-["Larger real-LLM study","Remaining"]]
+["Thesis report","Written"],
+["Research paper","Just started (writing in progress)"],
+["Bigger real-LLM test: run the agent with the real Claude model on many more real Spider/BIRD questions (needs API budget)","Remaining"]]
 ph=[s for s in S[9].placeholders if s.name.startswith("Content")][0]
 ph._element.getparent().remove(ph._element)
-table(S[9],rows,838200,1150000,10500000,[0.62,0.38],size=16,rowh=520000)
+table(S[9],rows,838200,1150000,10500000,[0.65,0.35],size=16,rowh=560000)
 notes(S[9],"Progress: implementation aur 13 experiments complete hain, paper aur thesis likhe ja chuke hain. Baaki hai bada real-LLM study aur paper submission.")
 
 # ---- Slide 11: references
@@ -181,7 +182,8 @@ tt=S[11].shapes[0]
 r=tt.text_frame.paragraphs[0].runs
 r[0].text="Additional Results (E9 to E13)"
 for x in r[1:]: x._r.getparent().remove(x._r)
-r[0].font.size=Pt(30); r[0].font.italic=False; r[0].font.bold=True; r[0].font.color.rgb=RED
+tt.left,tt.top,tt.width,tt.height=Emu(960864),Emu(136525),Emu(10515600),Emu(700000)
+r[0].font.size=Pt(40); r[0].font.italic=False; r[0].font.bold=True; r[0].font.color.rgb=RED
 if ph: ph[0]._element.getparent().remove(ph[0]._element)
 rows=[["Experiment","Finding"],
 ["E9 Spider (5 DBs, simulated LLM)","Ours 97.8% EX, 203 tok/q, wrong reuse 2.0%"],
