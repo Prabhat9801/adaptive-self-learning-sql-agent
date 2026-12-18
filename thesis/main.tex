@@ -19,7 +19,7 @@
 \usepackage{enumitem}
 \usepackage{url}
 \captionsetup{font=small,labelfont=bf}
-\setstretch{1.5}
+\setstretch{1.15}
 \setlength{\parindent}{0pt}\setlength{\parskip}{12pt plus 2pt}
 \emergencystretch=2em
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,numbers=left,numberstyle=\tiny,xleftmargin=2em}
@@ -51,7 +51,7 @@
   \clearpage\thispagestyle{empty}\vspace*{3cm}
   \begin{center}{\bfseries\fontsize{20}{24}\selectfont CHAPTER-#1}\\[4pt]\rule{0.8\textwidth}{2pt}\\[2cm]
   {\bfseries\fontsize{24}{30}\selectfont\MakeUppercase{#2}}\end{center}\clearpage}
-\newcommand{\ChapterOpen}[3]{\ChapterDivider{#1}{#2}\chapter{#3}\pagestyle{main}}
+\newcommand{\ChapterOpen}[3]{\chapter{#3}\pagestyle{main}}
 
 % unnumbered front-matter headings
 \newcommand{\FrontHeading}[1]{\clearpage\thispagestyle{front}\begin{center}{\bfseries\fontsize{15}{18}\selectfont\MakeUppercase{#1}}\end{center}\vspace{6pt}}
@@ -75,9 +75,7 @@
 \input{chapters/ch4}
 \input{chapters/ch5}
 
-\clearpage\thispagestyle{empty}\vspace*{6cm}
-\begin{center}{\bfseries\fontsize{20}{24}\selectfont REFERENCES}\end{center}\clearpage
-\addcontentsline{toc}{chapter}{References}
+\clearpage\addcontentsline{toc}{chapter}{References}\markboth{REFERENCES}{}
 \begingroup\setstretch{1.15}
 \bibliographystyle{IEEEtran}
 \bibliography{../paper/refs}
