@@ -33,7 +33,7 @@ def arch():
     box(ax, 0.2, 1.3, 3.4, 1.1, "Schema monitor\ncolumn fingerprints every P\nqueries -> invalidate", "#f3e8fd", "#5b2a86")
     box(ax, 4.2, 1.3, 2.2, 1.1, "Response router\n(template or LLM)")
     box(ax, 7.0, 1.3, 2.6, 1.1, "Answer +\nuser feedback", "#fff4d6", "#8a6d00")
-    box(ax, 3.0, 0.1, 4.0, 0.8, "Database (SQLite, drifting schema and data)", "#eeeeee", "#555555")
+    box(ax, 2.2, 0.1, 5.6, 0.8, "Database (SQLite, drifting schema and data)", "#eeeeee", "#555555", fs=8.5)
     arrow(ax, (2.2, 5.75), (2.8, 5.75)); arrow(ax, (5.6, 5.75), (6.2, 5.75))
     arrow(ax, (7.2, 5.3), (3.6, 4.4), "lookup")
     arrow(ax, (7.9, 5.3), (5.6, 4.4), "miss"); arrow(ax, (8.6, 5.3), (8.6, 4.4), "reuse")
