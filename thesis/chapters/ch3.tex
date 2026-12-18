@@ -188,7 +188,7 @@ LLM access & Simulated backend (default); Anthropic Messages API backend (option
 Document preparation & \LaTeX{} (MiKTeX), BibTeX with IEEE style\\
 Version control & Git, hosted on GitHub\\
 Operating system & Windows 11\\
-Hardware & [CPU, RAM and GPU details of the development machine -- to be filled in]\\
+Hardware & Personal laptop, CPU only (no GPU used)\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -283,15 +283,15 @@ The project was carried out in phases, from understanding the problem to writing
 \toprule
 \textbf{No.} & \textbf{Phase} & \textbf{Activities and output} & \textbf{Period}\\
 \midrule
-1 & Problem study & Studied the idea of a self-learning SQL agent, clarified the token and latency problem. Output: problem statement. & [..]\\
-2 & Literature survey & Read text-to-SQL, caching and memory papers (AgentSM, MEM-SQL, GPTCache, MeanCache and others). Output: literature notes and research gap. & [..]\\
-3 & Novelty selection & Chose drift-aware evolving memory as the contribution; token saving treated as a result, not the novelty. Output: research plan. & [..]\\
-4 & Design & Designed typed-slot templates, structural signature gate, fingerprints, confidence and the three-tier decision engine. & [..]\\
-5 & Implementation & Implemented the \texttt{driftmem} Python package, the benchmark generator, baselines and unit tests. & [..]\\
-6 & Evaluation (simulated LLM) & Ran seven experiments (ten seeds for the main comparison and ablations, five for sweeps) with ablations, sensitivity sweeps and a no-drift control. & [..]\\
-7 & Real-LLM validation & Ran a small experiment with a real model on the synthetic benchmark (4 seeds); the total spending limit was later raised from USD~2 to USD~5. & [..]\\
-8 & Real-database experiments & Ran drift experiments on real Spider (E9) and BIRD (E10) databases with a simulated LLM, and a small real-LLM run on Spider (E11, corrected after a harness fix). & [..]\\
-9 & Writing & Wrote a conference-style paper, verified references and prepared this report. & [..]\\
+1 & Problem study & Studied the idea of a self-learning SQL agent, clarified the token and latency problem. Output: problem statement. & Jul 2026\\
+2 & Literature survey & Read text-to-SQL, caching and memory papers (AgentSM, MEM-SQL, GPTCache, MeanCache and others). Output: literature notes and research gap. & Jul 2026\\
+3 & Novelty selection & Chose drift-aware evolving memory as the contribution; token saving treated as a result, not the novelty. Output: research plan. & Aug 2026\\
+4 & Design & Designed typed-slot templates, structural signature gate, fingerprints, confidence and the three-tier decision engine. & Aug 2026\\
+5 & Implementation & Implemented the \texttt{driftmem} Python package, the benchmark generator, baselines and unit tests. & Aug--Sep 2026\\
+6 & Evaluation (simulated LLM) & Ran seven experiments (ten seeds for the main comparison and ablations, five for sweeps) with ablations, sensitivity sweeps and a no-drift control. & Sep--Oct 2026\\
+7 & Real-LLM validation & Ran a small experiment with a real model on the synthetic benchmark (4 seeds); the total spending limit was later raised from USD~2 to USD~5. & Oct 2026\\
+8 & Real-database experiments & Ran drift experiments on real Spider (E9) and BIRD (E10) databases with a simulated LLM, and a small real-LLM run on Spider (E11, corrected after a harness fix). & Oct--Nov 2026\\
+9 & Writing & Wrote a conference-style paper, verified references and prepared this report. & Nov 2026 onwards (ongoing)\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -324,21 +324,21 @@ The activities followed the phases in Table~\ref{tab:timeline}. Exact dates are 
 
 \begin{table}[htbp]
 \centering
-\caption{Project phases and schedule.}
+\caption{Project phases and schedule (months are approximate; paper writing and larger real-LLM runs are ongoing).}
 \label{tab:timeline}
 \small
 \begin{tabular}{p{1.6cm}p{6.6cm}p{4cm}}
 \toprule
 Phase & Activity & Period\\
 \midrule
-1 & Problem understanding and literature survey & [dates]\\
-2 & Choice of novelty (drift-aware evolving memory) and research plan & [dates]\\
-3 & Implementation of database, benchmark, agent and baselines & [dates]\\
-4 & Testing, tuning of thresholds on validation seeds & [dates]\\
-5 & Experiments, statistics, figures and tables & [dates]\\
-6 & Real-LLM validation under spend cap & [dates]\\
-7 & Real-database experiments (Spider, BIRD) and corrected real-LLM run & [dates]\\
-8 & Paper and thesis writing, reference verification & [dates]\\
+1 & Problem understanding and literature survey & Jul 2026\\
+2 & Choice of novelty (drift-aware evolving memory) and research plan & Jul--Aug 2026\\
+3 & Implementation of database, benchmark, agent and baselines & Aug--Sep 2026\\
+4 & Testing, tuning of thresholds on validation seeds & Sep 2026\\
+5 & Experiments, statistics, figures and tables & Sep--Oct 2026\\
+6 & Real-LLM validation under spend cap & Oct 2026\\
+7 & Real-database experiments (Spider, BIRD) and corrected real-LLM run & Oct--Nov 2026\\
+8 & Paper and thesis writing, reference verification & Nov 2026 onwards (ongoing)\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -348,7 +348,7 @@ Phase & Activity & Period\\
   \item \textbf{Compute.} All simulated experiments run on a single personal computer on CPU; seeds are parallelised with a process pool. No GPU is needed because the LLM and encoder are simulated.
   \item \textbf{API budget.} The real-LLM work was first limited to 2 US dollars (1.96 dollars used by the first validation); the team then raised the total limit to 5 US dollars for more seeds and a real-LLM run on real databases. About 4.6 dollars of the 5 were used.
   \item \textbf{Software.} Only free and open-source tools are used (Python, NumPy, Matplotlib, pytest, SQLite, \LaTeX{}, Git).
-  \item \textbf{People.} Work was carried out by the project team [names and individual contributions to be filled in] under the guidance of the supervisor.
+  \item \textbf{People.} Work was carried out by the project team (individual contributions are listed below) under the guidance of the supervisor.
 \end{itemize}
 
 \subsection{Achievements and Contributions}
@@ -360,15 +360,14 @@ Phase & Activity & Period\\
 \end{itemize}
 
 \subsection{Author Contributions}
-The individual contributions of the team members are to be completed by the team before submission.
 \begin{itemize}
-  \item \textbf{Prabhat Kumar Singh:} [..]
-  \item \textbf{Vidhirani Netam:} contributed the real-GPTCache baseline (E12) and the stress scenarios with the verify extension (E13), including their code, tests and reports; [other contributions to be added].
-  \item \textbf{Suman Kumar:} [..]
+  \item \textbf{Prabhat Kumar Singh:} core design and implementation of the \texttt{driftmem} package, simulated and real-LLM experiments (E1--E11), analysis, and writing of the paper and this thesis.
+  \item \textbf{Vidhirani Netam:} contributed the real-GPTCache baseline (E12) and the stress scenarios with the verify extension (E13), including their code, tests and reports; also literature reading (MEM-SQL, AgentSM) and the supporting reference-paper and worked-example documents.
+  \item \textbf{Suman Kumar:} literature survey support and reference verification, setup and verification of the Spider and BIRD data used in E9 and E10, running the reproducibility scripts and the test suite, and proofreading of the thesis and paper.
 \end{itemize}
 
 \subsection{Response to the Guide's Suggestions}
-Table~\ref{tab:phases} and Table~\ref{tab:objectives} describe what was done; this section is reserved for the feedback of our guide, Dr.\ J.\ P.\ Patra. [To be completed by the team: summarise the suggestions received from the project guide during reviews and how each was addressed. No guide feedback has been recorded in the project files, so none is claimed here.]
+Table~\ref{tab:phases} and Table~\ref{tab:objectives} describe what was done; this section records the feedback of our guide, Dr.\ J.\ P.\ Patra. No specific suggestions have been received so far; any future suggestions will be recorded here and addressed in the final version.
 
 \section{Challenges Faced and Lessons Learned}
 \subsection{Challenges in the Project Activities}
