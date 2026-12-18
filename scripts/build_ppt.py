@@ -167,7 +167,7 @@ rows=[["Phase","Status"],
 ph=[s for s in S[9].placeholders if s.name.startswith("Content")][0]
 ph._element.getparent().remove(ph._element)
 table(S[9],rows,838200,1150000,10500000,[0.65,0.35],size=16,rowh=560000)
-notes(S[9],"Progress: implementation aur 13 experiments complete hain, paper aur thesis likhe ja chuke hain. Baaki hai bada real-LLM study aur paper submission.")
+notes(S[9],"Progress: implementation aur 13 experiments complete hain, thesis complete hai aur paper likhna shuru ho gaya hai (in progress). Baaki hai bada real-LLM study aur paper submission.")
 
 # ---- Slide 11: references
 body(S[10],["Books: none; thesis cites papers and documentation",

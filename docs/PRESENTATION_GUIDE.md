@@ -14,4 +14,4 @@ Do not run paid real-LLM runs live.
 ## Things to say honestly
 - Most real-database experiments use a simulated LLM; real-LLM runs are small.
 - Quick validation never fired; confidence tiers cost ~2 points under a slow monitor.
-- Paper is prepared but not yet submitted.
+- Paper writing has started and is in progress; not yet submitted.
