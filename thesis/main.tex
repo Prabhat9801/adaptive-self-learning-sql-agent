@@ -33,7 +33,7 @@
 \renewcommand{\theequation}{\thechapter.\arabic{equation}}
 
 % headings: section uppercase, bold
-\titleformat{\chapter}[display]{\centering\bfseries\fontsize{16}{20}\selectfont}{\MakeUppercase{\chaptertitlename}\ \thechapter}{6pt}{\MakeUppercase}
+\titleformat{\chapter}[display]{\raggedright\bfseries\fontsize{14}{18}\selectfont}{CHAPTER -- \Roman{chapter}}{4pt}{\MakeUppercase}[\vspace{2pt}\titlerule]
 \titlespacing*{\chapter}{0pt}{-10pt}{14pt}
 \titleformat{\section}{\bfseries\fontsize{12}{15}\selectfont\MakeUppercase}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\bfseries\fontsize{12}{15}\selectfont}{\thesubsection}{0.8em}{}
@@ -50,9 +50,9 @@
 
 % chapter divider page + chapter
 \newcommand{\ChapterDivider}[2]{%
-  \clearpage\thispagestyle{empty}\vspace*{3cm}
-  \begin{center}{\bfseries\fontsize{20}{24}\selectfont CHAPTER-#1}\\[4pt]\rule{0.8\textwidth}{2pt}\\[2cm]
-  {\bfseries\fontsize{24}{30}\selectfont\MakeUppercase{#2}}\end{center}\clearpage}
+  \clearpage\thispagestyle{empty}\vspace*{\fill}
+  \begin{center}{\bfseries\fontsize{18}{24}\selectfont CHAPTER -- \uppercase\expandafter{\romannumeral #1}}\\[14pt]
+  {\bfseries\fontsize{18}{24}\selectfont\MakeUppercase{#2}}\end{center}\vspace*{\fill}\clearpage}
 \newcommand{\ChapterOpen}[3]{\ChapterDivider{#1}{#2}\chapter{#3}\pagestyle{main}}
 \newcommand{\BackDivider}[1]{\clearpage\thispagestyle{empty}\vspace*{6cm}\begin{center}{\bfseries\fontsize{20}{24}\selectfont #1}\end{center}\clearpage}
 
