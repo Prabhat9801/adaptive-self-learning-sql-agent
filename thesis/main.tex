@@ -34,7 +34,7 @@
 
 % headings: section uppercase, bold
 \titleformat{\chapter}[display]{\raggedright\bfseries\fontsize{14}{18}\selectfont}{CHAPTER -- \Roman{chapter}}{4pt}{\MakeUppercase}[\vspace{2pt}\titlerule]
-\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+\titlespacing*{\chapter}{0pt}{-68pt}{14pt}
 \titleformat{\section}{\bfseries\fontsize{12}{15}\selectfont\MakeUppercase}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\bfseries\fontsize{12}{15}\selectfont}{\thesubsection}{0.8em}{}
 \titleformat{\subsubsection}{\bfseries\itshape\fontsize{12}{15}\selectfont}{\thesubsubsection}{0.8em}{}
@@ -84,10 +84,5 @@
 \bibliography{../paper/refs}
 \endgroup
 
-\IfFileExists{chapters/publications.tex}{\input{chapters/publications}}{%
-\clearpage\thispagestyle{empty}\vspace*{6cm}
-\begin{center}{\bfseries\fontsize{20}{24}\selectfont PUBLICATIONS}\end{center}\clearpage
-\chapter*{Publications}\addcontentsline{toc}{chapter}{Publications}
-[List of publications, if any.]}
 \IfFileExists{chapters/appendices.tex}{\input{chapters/appendices}}{}
 \end{document}
