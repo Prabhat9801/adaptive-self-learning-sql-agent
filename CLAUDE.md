@@ -144,7 +144,38 @@ Mistakes already made and corrected (do not repeat): wrong example "5 successes 
 
 **C. Do NOT do:** paid real-LLM runs without explicit new budget; editing the finished thesis unless asked; inflating claims (section 5); committing keys or `~$*.pptx` lock files.
 
-## 9. Working conventions
+## 9. Playbook for future research work (new experiments, results, updates)
+
+**Data flow to remember.** `src/driftmem` + `experiments/run_*.py` write result files under `results/` (`results/raw/` is gitignored, so a fresh clone has NO raw E1-E7 data; rerun `scripts/run_all.sh --full`, it is resumable and skips finished work, or rely on the committed `paper/tables/*.tex`, `results/stats.json`, `results/results_summary.md`). `experiments/make_tables.py` writes `paper/tables/*.tex` (+ `results/stats.json`, `results/results_summary.md`); `experiments/make_figures.py` writes `paper/figures/F1..F6.pdf`; `experiments/make_diagrams.py` makes the architecture/flow diagrams. The **thesis reuses the paper's tables** with `\input{../paper/tables/...}` (and `paper/figures`), so regenerating a table updates both documents after a LaTeX rebuild. Decks and the progress report contain **hand-typed numbers**, they do not update automatically.
+
+**A. Add or change an experiment**
+1. Add a config in `src/driftmem/systems.py` (a new system or ablation is just an `AgentConfig`; the agent is one class in `agent.py`, so behaviour changes go there with a flag defaulting to the old behaviour so old results stay reproducible).
+2. For E1-E7 style runs add the job in `experiments/run_experiments.py` (`build_jobs`, `DEFAULT_SEEDS`, `DESCRIPTION`) and its file stem in `experiments/common.py` `EXP_FILES`. Real-DB, real-LLM, GPTCache and stress runs have their own scripts (`run_realdb.py`, `run_realdb_llm.py`, `run_real_llm.py`, `run_gptcache.py`, `run_stress.py`); copy the nearest one for a new E14.
+3. Use test seeds 0-9 for reported results; tune only on validation seeds 100-102. Record seeds, n, LLM error rate and feedback rate in the output (existing scripts do).
+4. Add or extend a pytest in `tests/` and run `python -m pytest tests -q` (currently 32 pass, 1 skipped). Update that count everywhere if it changes.
+5. Run with the simulated LLM first (free). Any real-LLM run needs fresh budget from the user, `--dry-run` first, `--cap`, key from `ANTHROPIC_API_KEY` only.
+6. Sanity-check the result against what it should mean before believing it. This project already had a harness bug (E11) that looked like a bad result; investigate surprising numbers offline before rerunning. Do not tune on test seeds. Report negative or inconclusive findings honestly (E11 accuracy, quick validation, confidence tiers under a slow monitor).
+
+**B. Propagate a new or changed result (checklist, in this order)**
+1. `results/` files and `results/results_summary.md` (+ a `results/<exp>/REPORT.md` for big experiments).
+2. `python experiments/make_tables.py` and `make_figures.py`; for a new table create the `.tex` (booktabs tabular only, no float/caption; the float is added by `\inputtable`/`\input` in the document).
+3. **Paper:** `paper/sections/{experiments,results,discussion,conclusion}.tex`, the abstract and intro claims in `paper/main.tex` / `introduction.tex`. Rebuild (section 4). Check every number in the abstract against the tables.
+4. **Thesis:** `thesis/chapters/ch3.tex` (method/experiment setup), `ch4.tex` (results), `ch5.tex` (summary, objective table, limitations), abstract in `thesis/frontmatter/abstract.tex`. The abstract must stay on exactly one page, the thesis should stay within the page budget the user cares about, and the thesis is currently considered final: only change it when the user asks.
+5. `README.md` (experiment table, headline results), `docs/FINAL_VERDICT.md` (better / not better), `docs/VIVA_QA.md` (add Q&A for the new result), `docs/progress/progress_report.tex` (rebuild the PDF).
+6. **Decks:** edit `scripts/make_20_slides.py` (source of truth for the 20-slide deck; it starts from `Adaptive_SQL_Agent_Final.pptx`) or patch the `.pptx` with python-pptx, then render via PowerPoint COM and look at each slide. Keep red only on slide titles, black/grey elsewhere, and 9 references on the reference slide.
+7. Update the numbers block in section 5 of this file, the status in section 6, and append a dated entry to `docs/PROJECT_LOG.md`.
+8. Run the tests, rebuild PDFs, grep for stale numbers (e.g. `grep -rn "98.7\|155\|44.3" paper thesis README.md docs`), commit, push.
+
+**C. Paper-specific tasks**
+- Venue chosen: reformat the paper (`paper/main.tex` uses IEEEtran conference class; helpers `\inputtable`, `\figfile`, `\pending`, `\todo` exist so the document compiles even when a table is missing). Keep refs in `paper/refs.bib` (16 entries, all verified against sources; verify any new one on arXiv/ACL/publisher pages before citing, and never cite something you have not seen).
+- New related work: add to `paper/sections/related_work.tex`, `docs/LITERATURE.md` (mark each paper V = read, S = summary only, ? = unread) and the thesis Ch.2. Keep the comparison table of related work accurate and modest.
+- Anything the paper claims must be traceable to a file in `results/`.
+
+**D. Thesis rebuild pitfalls.** 3 pdflatex passes plus bibtex; the layout is tuned (page border via eso-pic, chapter dividers via `\BackDivider`/chapter macro, title spacing for the first chapter page, one-page abstract). After text changes check: chapter ends for orphan lines, tables full width, no overfull boxes in the log, page count.
+
+**E. Where things can silently diverge:** the viva cheat-sheet test count, deck numbers, README tables, the progress report, and the "paper status" wording (everywhere: "writing started and in progress, not yet submitted"). Update the status wording everywhere at once when it changes (progress report, PRESENTATION_GUIDE, `scripts/build_ppt.py`, `scripts/make_20_slides.py`, the other decks, thesis Ch.5 objective table).
+
+## 10. Working conventions
 
 - Keep numbers consistent across README, `results/`, paper, thesis, progress report and decks. If you change one, check the others. All claims must come from `results/` and `docs/FINAL_VERDICT.md`.
 - Prefer small, targeted edits; rebuild PDFs/decks after edits and check the render before you say it is done. For slides, render via PowerPoint COM and look at the images; for LaTeX read the log.
